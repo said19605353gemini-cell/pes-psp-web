@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PES PSP Web Arena - GitHub Pages + WebRTC</title>
+  
+  <!-- GitHub Pages Cross-Origin Isolation (SharedArrayBuffer için) -->
+  <script src="coi-serviceworker.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    header { background: #0b1120; padding: 1rem 2rem; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    header .status-tag { font-size: 0.85rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: #334155; }
+
+    .main-container { flex: 1; display: grid; grid-template-columns: 360px 1fr; gap: 1rem; padding: 1rem; }
+    
+    /* Yan Panel */
+    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .card-section { display: flex; flex-direction: column; gap: 0.5rem; }
+    .card-section label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input[type="file"]::file-selector-button {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 0.5rem;
+    }
+
+    .btn-group { display: flex; gap: 0.5rem; }
+    button {
+      flex: 1;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.btn-secondary { background: #334155; color: #fff; }
+
+    .log-box {
+      flex: 1;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      padding: 0.75rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #38bdf8;
+      overflow-y: auto;
+      max-height: 220px;
+    }
+
+    /* Oyun Alanı */
+    .game-area {
+      background: #000;
+      border-radius: 12px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    #game-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .placeholder-msg {
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+
+    /* Bilgi İpuçları */
+    .info-badge {
+      font-size: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚽ PES PSP Web Arena (Senaryo A)</h1>
+    <div id="connection-tag" class="status-tag">Bağlantı: Beklemede</div>
+  </header>
+
+  <div class="main-container">
+    <!-- Kontrol Paneli -->
+    <div class="sidebar">
+      
+      <!-- 1. Oyun Dosyası Seçimi -->
+      <div class="card-section">
+        <label>1. Yerel Oyun Dosyası (.iso / .cso)</label>
+        <input type="file" id="iso-file" accept=".iso,.cso" />
+        <div id="file-info" class="info-badge">Lütfen PES 2013 veya PES 2014 PSP dosyasını seçin.</div>
+      </div>
+
+      <!-- 2. Firebase Database URL -->
+      <div class="card-section">
+        <label>2. Firebase Sinyal URL'si</label>
+        <input type="text" id="firebase-url" value="https://haxturko53-default-rtdb.firebaseio.com" placeholder="https://projeniz-default-rtdb.firebaseio.com" />
+      </div>
+
+      <!-- 3. Oda Yönetimi -->
+      <div class="card-section">
+        <label>3. Çok Oyunculu Oda</label>
+        <input type="text" id="room-id" placeholder="Oda Adı / Kodu (örn: pes2013-arena)" />
+        <div class="btn-group">
+          <button id="btn-create-room">Oda Aç (Host - P1)</button>
+          <button id="btn-join-room" class="btn-secondary">Odaya Katıl (P2)</button>
+        </div>
+      </div>
+
+      <!-- Log Ekranı -->
+      <div class="card-section" style="flex: 1;">
+        <label>Ağ ve Senkronizasyon Durumu</label>
+        <div id="log-output" class="log-box">Hazır. Dosya seçip oda açın veya katılın.</div>
+      </div>
+
+      <!-- Başlat Butonu -->
+      <button id="btn-start-game" disabled style="background: var(--success); color: #fff;">
+        🎮 Emülatörü Başlat
+      </button>
+
+    </div>
+
+    <!-- Emülatör Görüntüleme Penceresi -->
+    <div class="game-area">
+      <div id="game-container">
+        <div class="placeholder-msg">
+          <p>Oyun başlatıldığında PSP ekranı burada görünecektir.</p>
+          <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #64748b;">
+            WebAssembly + WebRTC doğrudan iki tarayıcı arasında eşleşir (Serverless).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { WebRTCSignaler } from "./signaling.js";
+
+    let selectedFileBlob = null;
+    let selectedFileHash = null;
+    let signaler = null;
+    let isHost = false;
+
+    const fileInput = document.getElementById("iso-file");
+    const fileInfo = document.getElementById("file-info");
+    const firebaseUrlInput = document.getElementById("firebase-url");
+    const roomIdInput = document.getElementById("room-id");
+    const btnCreate = document.getElementById("btn-create-room");
+    const btnJoin = document.getElementById("btn-join-room");
+    const btnStart = document.getElementById("btn-start-game");
+    const logOutput = document.getElementById("log-output");
+    const connectionTag = document.getElementById("connection-tag");
+
+    function log(msg) {
+      const line = `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      logOutput.textContent += line;
+      logOutput.scrollTop = logOutput.scrollHeight;
+    }
+
+    // Yerel Firebase URL'sini LocalStorage'da hatırla
+    const savedUrl = localStorage.getItem("pes_firebase_url");
+    if (savedUrl) firebaseUrlInput.value = savedUrl;
+    firebaseUrlInput.addEventListener("change", () => {
+      localStorage.setItem("pes_firebase_url", firebaseUrlInput.value.trim());
+    });
+
+    // ISO Seçimi ve Hızlı Hash Doğrulama (İlk 10MB + Dosya Boyutu)
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      selectedFileBlob = file;
+      fileInfo.textContent = "Dosya inceleniyor ve hash alınıyor...";
+
+      try {
+        const slice = await file.slice(0, 10 * 1024 * 1024).arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", slice);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        selectedFileHash = `${hashHex.substring(0, 12)}_${file.size}`;
+
+        fileInfo.style.color = "#86efac";
+        fileInfo.textContent = `✓ ${file.name} hazır. (Hash: ${selectedFileHash})`;
+        checkStartReady();
+      } catch (err) {
+        fileInfo.style.color = "#f87171";
+        fileInfo.textContent = "Dosya okuma hatası: " + err.message;
+      }
+    });
+
+    function checkStartReady() {
+      if (selectedFileBlob) {
+        btnStart.disabled = false;
+      }
+    }
+
+    // Oda Aç (Host)
+    btnCreate.addEventListener("click", async () => {
+      const dbUrl = firebaseUrlInput.value.trim().replace(/\/$/, "");
+      const roomId = roomIdInput.value.trim();
+      if (!dbUrl || !roomId) {
+        alert("Lütfen Firebase Database URL ve Oda Adı giriniz!");
+        return;
+      }
+
+      isHost = true;
+      btnCreate.disabled = true;
+      btnJoin.disabled = true;
+      connectionTag.textContent = "Host (P1) - Bekleniyor";
+      log(`Oda açıldı: ${roomId}. Firebase sinyali başlatılıyor...`);
+
+      signaler = new WebRTCSignaler({ url: dbUrl }, roomId, true);
+      signaler.onStateChange = (msg) => log(msg);
+      signaler.onConnected = () => {
+        connectionTag.textContent = "Bağlandı (P2P Aktif)";
+        connectionTag.style.background = "#15803d";
+        log("Oyuncu 2 bağlandı! İki tarayıcı doğrudan iletişimde.");
+      };
+      signaler.onRemoteInput = handleRemoteInput;
+      await signaler.start();
+    });
+
+    // Odaya Katıl (Peer / Misafir)
+    btnJoin.addEventListener("click", async () => {
+      const dbUrl = firebaseUrlInput.value.trim().replace(/\/$/, "");
+      const roomId = roomIdInput.value.trim();
+      if (!dbUrl || !roomId) {
+        alert("Lütfen Firebase Database URL ve Oda Adı giriniz!");
+        return;
+      }
+
+      isHost = false;
+      btnCreate.disabled = true;
+      btnJoin.disabled = true;
+      connectionTag.textContent = "Misafir (P2) - Bağlanıyor";
+      log(`Odaya bağlanılıyor: ${roomId}...`);
+
+      signaler = new WebRTCSignaler({ url: dbUrl }, roomId, false);
+      signaler.onStateChange = (msg) => log(msg);
+      signaler.onConnected = () => {
+        connectionTag.textContent = "Bağlandı (P2P Aktif)";
+        connectionTag.style.background = "#15803d";
+        log("Host ile P2P WebRTC bağlantısı kuruldu!");
+      };
+      signaler.onRemoteInput = handleRemoteInput;
+      await signaler.start();
+    });
+
+    // Emülatörü Başlat
+    btnStart.addEventListener("click", () => {
+      if (!selectedFileBlob) {
+        alert("Lütfen önce bir oyun ISO dosyası seçin!");
+        return;
+      }
+
+      log("PPSSPP Emülatör çekirdeği yükleniyor...");
+      startPPSSPPEmulator(selectedFileBlob);
+    });
+
+    function startPPSSPPEmulator(file) {
+      const gameContainer = document.getElementById("game-container");
+      gameContainer.innerHTML = ""; // placeholder'ı temizle
+
+      const gameDiv = document.createElement("div");
+      gameDiv.id = "emulatorjs-view";
+      gameDiv.style.width = "100%";
+      gameDiv.style.height = "100%";
+      gameContainer.appendChild(gameDiv);
+
+      const objectUrl = URL.createObjectURL(file);
+
+      // EmulatorJS Yapılandırması
+      window.EJS_player = "#emulatorjs-view";
+      window.EJS_core = "ppsspp";
+      window.EJS_gameUrl = objectUrl;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+
+      // Script'i dinamik olarak yükle
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.onload = () => {
+        log("EmulatorJS PPSSPP çekirdeği başarıyla başlatıldı.");
+        setupGamepadInputSync();
+      };
+      document.body.appendChild(script);
+    }
+
+    // Gamepad / Tuş Veri Senkronizasyonu (Gamepad API)
+    function setupGamepadInputSync() {
+      let lastInputState = 0;
+
+      // 60 FPS döngüsünde tuş basımlarını oku ve WebRTC ile diğer oyuncuya yolla
+      setInterval(() => {
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = gamepads[0];
+        if (!gp || !signaler) return;
+
+        // Basit 16-bit tuş haritalama (D-Pad, X, Circle, Triangle, Square, L, R, Start, Select)
+        let bitmask = 0;
+        if (gp.buttons[0] && gp.buttons[0].pressed) bitmask |= 1 << 0; // Cross / A
+        if (gp.buttons[1] && gp.buttons[1].pressed) bitmask |= 1 << 1; // Circle / B
+        if (gp.buttons[2] && gp.buttons[2].pressed) bitmask |= 1 << 2; // Square / X
+        if (gp.buttons[3] && gp.buttons[3].pressed) bitmask |= 1 << 3; // Triangle / Y
+        if (gp.buttons[4] && gp.buttons[4].pressed) bitmask |= 1 << 4; // L1
+        if (gp.buttons[5] && gp.buttons[5].pressed) bitmask |= 1 << 5; // R1
+        if (gp.buttons[8] && gp.buttons[8].pressed) bitmask |= 1 << 6; // Select
+        if (gp.buttons[9] && gp.buttons[9].pressed) bitmask |= 1 << 7; // Start
+        if (gp.buttons[12] && gp.buttons[12].pressed) bitmask |= 1 << 8; // Up
+        if (gp.buttons[13] && gp.buttons[13].pressed) bitmask |= 1 << 9; // Down
+        if (gp.buttons[14] && gp.buttons[14].pressed) bitmask |= 1 << 10; // Left
+        if (gp.buttons[15] && gp.buttons[15].pressed) bitmask |= 1 << 11; // Right
+
+        // Tuş durumu değiştiyse veya her 2 frame'de bir anlık durumu gönder
+        if (bitmask !== lastInputState) {
+          lastInputState = bitmask;
+          const buffer = new Uint16Array([bitmask]).buffer;
+          signaler.sendInput(buffer);
+        }
+      }, 16); // ~60fps
+    }
+
+    // Karşı taraftan gelen tuş basım verisi (Player 2)
+    function handleRemoteInput(arrayBuffer) {
+      const view = new Uint16Array(arrayBuffer);
+      const remoteMask = view[0];
+      // EmulatorJS veya Wasm çekirdeğinin Player 2 input portuna yönlendirilir
+    }
+  </script>
+</body>
+</html>

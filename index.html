@@ -19,6 +19,7 @@
       --success: #22c55e;
       --danger: #ef4444;
       --warning: #f59e0b;
+      --dump: #facc15;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -28,11 +29,11 @@
     header h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
     header .status-tag { font-size: 0.8rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: #334155; }
 
-    .main-container { flex: 1; display: grid; grid-template-columns: 380px 1fr; gap: 1rem; padding: 1rem; }
+    .main-container { flex: 1; display: grid; grid-template-columns: 420px 1fr; gap: 1rem; padding: 1rem; }
     
     /* Yan Panel */
-    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; border: 1px solid #1e293b; }
-    .card-section { display: flex; flex-direction: column; gap: 0.4rem; }
+    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; border: 1px solid #1e293b; }
+    .card-section { display: flex; flex-direction: column; gap: 0.35rem; }
     .card-section label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
     input[type="text"], input[type="file"] {
@@ -54,7 +55,7 @@
       margin-right: 0.5rem;
     }
 
-    .btn-group { display: flex; gap: 0.5rem; }
+    .btn-group { display: flex; gap: 0.4rem; }
     button {
       flex: 1;
       background: var(--accent);
@@ -70,7 +71,7 @@
     button:hover:not(:disabled) { background: var(--accent-hover); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.btn-secondary { background: #1e293b; color: #fff; border: 1px solid #334155; }
-    button.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; flex: initial; }
+    button.btn-sm { padding: 0.25rem 0.5rem; font-size: 0.72rem; flex: initial; }
 
     /* HUD Log ve Konsol Paneli */
     .log-container {
@@ -81,21 +82,23 @@
       border-radius: 8px;
       border: 1px solid #1e293b;
       overflow: hidden;
-      min-height: 250px;
+      min-height: 270px;
     }
     .log-tabs {
       display: flex;
       background: #0c121d;
       border-bottom: 1px solid #1e293b;
+      overflow-x: auto;
     }
     .log-tab {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.75rem;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       color: #94a3b8;
       border-right: 1px solid #1e293b;
       user-select: none;
+      white-space: nowrap;
     }
     .log-tab.active {
       color: var(--accent);
@@ -106,25 +109,26 @@
       margin-left: auto;
       display: flex;
       align-items: center;
-      padding-right: 0.5rem;
-      gap: 0.4rem;
+      padding-right: 0.4rem;
+      gap: 0.3rem;
     }
     .log-box {
       flex: 1;
       padding: 0.6rem;
       font-family: "Consolas", "Fira Code", monospace;
-      font-size: 0.75rem;
-      line-height: 1.4;
+      font-size: 0.74rem;
+      line-height: 1.45;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 280px;
+      max-height: 290px;
     }
     .log-item-sys { color: #38bdf8; }
     .log-item-net { color: #a78bfa; }
     .log-item-dump { color: #facc15; }
     .log-item-err { color: #f87171; }
     .log-item-ok { color: #4ade80; }
+    .log-item-pad { color: #fb923c; }
 
     /* Oyun Alanı */
     .game-area {
@@ -141,7 +145,7 @@
       top: 10px;
       right: 10px;
       z-index: 100;
-      background: rgba(11, 15, 25, 0.85);
+      background: rgba(11, 15, 25, 0.88);
       backdrop-filter: blur(8px);
       padding: 0.4rem 0.8rem;
       border-radius: 8px;
@@ -219,8 +223,11 @@
           <div class="log-tab" data-tab="sys">SYS</div>
           <div class="log-tab" data-tab="net">NET</div>
           <div class="log-tab" data-tab="dump">DUMP</div>
+          <div class="log-tab" data-tab="pad">GAMEPAD</div>
           <div class="log-actions">
-            <button id="btn-dump-sys" class="btn-secondary btn-sm" title="Sistem durumunu yazdır">SYS DUMP</button>
+            <button id="btn-dump-sys" class="btn-secondary btn-sm" title="Tam sistem ve donanım dökümü">SYS DUMP</button>
+            <button id="btn-dump-net" class="btn-secondary btn-sm" title="WebRTC istatistik dökümü">NET DUMP</button>
+            <button id="btn-dump-pad" class="btn-secondary btn-sm" title="Gamepad durum dökümü">PAD DUMP</button>
             <button id="btn-clear-log" class="btn-secondary btn-sm" title="Logları temizle">SİL</button>
           </div>
         </div>
@@ -246,7 +253,7 @@
         <div class="placeholder-msg">
           <p style="font-weight: 600; color: #f8fafc; font-size: 1.05rem;">PSP PES Emülatör Ekranı</p>
           <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8;">
-            Dosyanızı seçip odaya bağlanın. "SYS DUMP" sekmesinden WebAssembly, bellek ve ağ loglarını anlık izleyebilirsiniz.
+            Dosyanızı seçip odaya bağlanın. "SYS DUMP", "NET DUMP" ve "PAD DUMP" butonlarıyla tüm anlık durum dökümlerini görebilirsiniz.
           </p>
         </div>
       </div>
@@ -274,12 +281,14 @@
     const connectionTag = document.getElementById("connection-tag");
     const coopStatus = document.getElementById("coop-status");
     const btnDumpSys = document.getElementById("btn-dump-sys");
+    const btnDumpNet = document.getElementById("btn-dump-net");
+    const btnDumpPad = document.getElementById("btn-dump-pad");
     const btnClearLog = document.getElementById("btn-clear-log");
     const hudFps = document.getElementById("hud-fps");
     const hudPing = document.getElementById("hud-ping");
     const hudInput = document.getElementById("hud-input");
 
-    // Gelişmiş Loglama Fonksiyonu
+    // Gelişmiş Loglama ve Filtreleme
     function log(category, msg, type = "") {
       const time = new Date().toLocaleTimeString();
       const entry = { time, category, msg, type };
@@ -295,6 +304,7 @@
       let colorClass = "log-item-sys";
       if (entry.category === "NET") colorClass = "log-item-net";
       if (entry.category === "DUMP") colorClass = "log-item-dump";
+      if (entry.category === "PAD") colorClass = "log-item-pad";
       if (entry.type === "err") colorClass = "log-item-err";
       if (entry.type === "ok") colorClass = "log-item-ok";
 
@@ -328,16 +338,17 @@
       logOutput.innerHTML = "";
     });
 
-    // Sistem Dump Butonu
+    // 1. SYS DUMP Butonu
     btnDumpSys.addEventListener("click", () => {
       log("DUMP", "================ [SYSTEM DUMP] ================");
+      log("DUMP", `Tarayıcı / UserAgent: ${navigator.userAgent.substring(0, 60)}...`);
       log("DUMP", `Platform: ${navigator.platform} | Çekirdek Sayısı: ${navigator.hardwareConcurrency || "N/A"}`);
       log("DUMP", `Cross-Origin-Isolated: ${window.crossOriginIsolated ? "EVET (SharedArrayBuffer Aktif)" : "HAYIR"}`);
       log("DUMP", `SharedArrayBuffer Desteği: ${typeof SharedArrayBuffer !== "undefined" ? "Mevcut" : "YOK"}`);
       log("DUMP", `WebAssembly Desteği: ${typeof WebAssembly !== "undefined" ? "Mevcut" : "YOK"}`);
-      log("DUMP", `Gamepad API: ${navigator.getGamepads ? "Destekleniyor" : "Desteklenmiyor"}`);
+      log("DUMP", `WebRTC Desteği: ${typeof RTCPeerConnection !== "undefined" ? "Mevcut" : "YOK"}`);
       if (performance && performance.memory) {
-        log("DUMP", `JS Heap: ${Math.round(performance.memory.usedJSHeapSize / 1048576)}MB / ${Math.round(performance.memory.jsHeapSizeLimit / 1048576)}MB`);
+        log("DUMP", `JS Bellek Heap: ${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)}MB / ${(performance.memory.jsHeapSizeLimit / 1048576).toFixed(1)}MB`);
       }
       if (selectedFileBlob) {
         log("DUMP", `Yüklü ISO: ${selectedFileBlob.name} (${(selectedFileBlob.size / 1048576).toFixed(1)} MB) | Hash: ${selectedFileHash}`);
@@ -347,19 +358,79 @@
       log("DUMP", "===============================================");
     });
 
-    // Başlangıç Sistem Kontrolü
+    // 2. NET DUMP Butonu (WebRTC İstatistik Dökümü)
+    btnDumpNet.addEventListener("click", async () => {
+      log("DUMP", "================ [NET / WebRTC DUMP] ================");
+      if (!signaler || !signaler.pc) {
+        log("DUMP", "WebRTC bağlantısı henüz başlatılmadı.");
+        return;
+      }
+      log("DUMP", `Sinyalleşme Durumu: ${signaler.pc.signalingState}`);
+      log("DUMP", `ICE Bağlantı Durumu: ${signaler.pc.iceConnectionState}`);
+      log("DUMP", `Peer Durumu: ${signaler.pc.connectionState}`);
+      log("DUMP", `DataChannel: ${signaler.dataChannel ? signaler.dataChannel.readyState : "Kapalı"}`);
+      
+      const stats = await signaler.dumpStats();
+      if (stats.length === 0) {
+        log("DUMP", "Henüz aktif ICE çifti veya paket akışı bulunmuyor.");
+      } else {
+        stats.forEach(st => log("DUMP", st));
+      }
+      log("DUMP", "=====================================================");
+    });
+
+    // 3. PAD DUMP Butonu (Gamepad / Kol Durumu)
+    btnDumpPad.addEventListener("click", () => {
+      log("PAD", "================ [GAMEPAD DUMP] ================");
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let found = false;
+      for (let i = 0; i < pads.length; i++) {
+        const gp = pads[i];
+        if (gp) {
+          found = true;
+          log("PAD", `Kol [${i}]: ${gp.id} | Butonlar: ${gp.buttons.length} | Eksenler: ${gp.axes.length}`);
+          const pressed = [];
+          gp.buttons.forEach((btn, idx) => {
+            if (btn.pressed) pressed.push(`B${idx}(${btn.value.toFixed(1)})`);
+          });
+          log("PAD", `Basılı Butonlar: ${pressed.length > 0 ? pressed.join(", ") : "Hiçbiri"}`);
+        }
+      }
+      if (!found) {
+        log("PAD", "Bağlı Gamepad bulunamadı. Lütfen kolun herhangi bir tuşuna basın.");
+      }
+      log("PAD", "===============================================");
+    });
+
+    // Tarayıcı Console Hatalarını Yakala
+    window.addEventListener("error", (e) => {
+      log("SYS", `Uncaught: ${e.message} at ${e.filename}:${e.lineno}`, "err");
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      log("SYS", `Promise Hatası: ${e.reason}`, "err");
+    });
+
+    // Başlangıç Kontrolleri
     window.addEventListener("load", () => {
-      log("SYS", "Sistem başlatıldı. PPSSPP Wasm ve WebRTC hazır.");
+      log("SYS", "Sistem başlatıldı. PPSSPP Wasm & WebRTC hazır.");
       if (window.crossOriginIsolated) {
-        coopStatus.textContent = "COOP/COEP: Aktif (60 FPS Multi-thread)";
+        coopStatus.textContent = "COOP/COEP: Aktif (Multi-thread 60 FPS)";
         coopStatus.style.background = "#15803d";
         log("SYS", "Cross-Origin Isolation aktif. SharedArrayBuffer kullanılabilir.", "ok");
       } else {
-        coopStatus.textContent = "COOP/COEP: Bekleniyor (ServiceWorker devrede)";
+        coopStatus.textContent = "COOP/COEP: ServiceWorker Devrede";
         coopStatus.style.background = "#b45309";
-        log("SYS", "ServiceWorker devrede. Gerektiğinde sayfa kendini yeniler.", "sys");
+        log("SYS", "ServiceWorker devrede. Gerektiğinde sayfa yenilenir.", "sys");
       }
       btnDumpSys.click();
+    });
+
+    // Gamepad Takıldığında / Çıkarıldığında
+    window.addEventListener("gamepadconnected", (e) => {
+      log("PAD", `🎮 Gamepad Bağlandı: ${e.gamepad.id}`, "ok");
+    });
+    window.addEventListener("gamepaddisconnected", (e) => {
+      log("PAD", `❌ Gamepad Çıkarıldı: ${e.gamepad.id}`, "err");
     });
 
     // Yerel Firebase URL'sini LocalStorage'da hatırla
@@ -412,7 +483,7 @@
       log("NET", `Oda açılıyor: [${roomId}]. Host rolü üstlenildi.`);
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomId, true);
-      signaler.onStateChange = (msg) => log("NET", msg);
+      signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
       signaler.onConnected = () => {
         connectionTag.textContent = "Bağlandı (P2P Aktif)";
         connectionTag.style.background = "#15803d";
@@ -439,7 +510,7 @@
       log("NET", `Odaya bağlanılıyor: [${roomId}]. Misafir rolü üstlenildi.`);
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomId, false);
-      signaler.onStateChange = (msg) => log("NET", msg);
+      signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
       signaler.onConnected = () => {
         connectionTag.textContent = "Bağlandı (P2P Aktif)";
         connectionTag.style.background = "#15803d";

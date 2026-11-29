@@ -562,20 +562,20 @@
       let lastSentMask = -1;
       let seq = 0;
 
-      const keyMap = {
-        "KeyX": 0,       // A / Cross (Pas)
-        "KeyC": 1,       // B / Circle (Orta)
-        "KeyZ": 2,       // X / Square (Şut)
-        "KeyA": 3,       // Y / Triangle (Ara Pas)
-        "KeyQ": 4,       // L1 / LB
-        "KeyE": 5,       // R1 / RB
-        "Space": 6,      // Select / Back
-        "Enter": 7,      // Start
-        "ArrowUp": 8,    // Yukarı
-        "ArrowDown": 9,  // Aşağı
-        "ArrowLeft": 10, // Sol
-        "ArrowRight": 11 // Sağ
-      };
+const keyMap = {
+  "KeyS": 0,       // A / Cross (Pas)
+  "KeyA": 1,       // B / Circle (Orta)
+  "KeyD": 2,       // X / Square (Şut)
+  "KeyW": 3,       // Y / Triangle (Uzun / Ara Pas)
+  "KeyQ": 4,       // L1 / LB (Oyuncu Değiştir)
+  "KeyE": 5,       // R1 / RB (Koşma)
+  "Space": 6,      // Select / Back
+  "Enter": 7,      // Start
+  "ArrowUp": 8,    // Yukarı
+  "ArrowDown": 9,  // Aşağı
+  "ArrowLeft": 10, // Sol
+  "ArrowRight": 11 // Sağ
+};
 
       const pkt = new Uint16Array(2);
 

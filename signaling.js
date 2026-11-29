@@ -1,4 +1,4 @@
-// Ultra-Low-Latency WebRTC + Firebase Sinyalleşme (Canlı Kalite Kontrolü + H.264 + P2P Input)
+// Ultra-Low-Latency WebRTC + Firebase Sinyalleşme (Canlı Kalite Kontrolü + H.264 + Tam Kol Desteği)
 export class WebRTCSignaler {
   constructor(firebaseDb, roomId, isHost, rtcConfig = null) {
     this.db = firebaseDb;
@@ -38,7 +38,6 @@ export class WebRTCSignaler {
     return id;
   }
 
-  // Donanım hızlandırmalı düşük gecikmeli kodek önceliği (H.264 Constrained Baseline -> H.264 -> VP8)
   preferLowLatencyCodec(transceiver) {
     if (!transceiver || typeof transceiver.setCodecPreferences !== "function") return;
     if (!RTCRtpSender.getCapabilities) return;
@@ -80,7 +79,6 @@ export class WebRTCSignaler {
     );
   }
 
-  // Yayın sürerken çözünürlük, FPS, bitrate ve öncelik modunu canlı değiştir (yayın kesilmez)
   async applyVideoQuality({ width, height, fps, bitrateKbps, degradation, contentHint }) {
     if (!this.videoSender || !this.videoSender.track) return false;
     const track = this.videoSender.track;
@@ -90,7 +88,6 @@ export class WebRTCSignaler {
         track.contentHint = contentHint;
       }
 
-      // 1. Kaynak track kısıtlarını güncelle
       if (typeof track.applyConstraints === "function") {
         await track.applyConstraints({
           width: { ideal: width, max: width },
@@ -99,7 +96,6 @@ export class WebRTCSignaler {
         }).catch(() => {});
       }
 
-      // 2. WebRTC encoder parametrelerini canlı güncelle
       const params = this.videoSender.getParameters();
       if (!params.encodings || params.encodings.length === 0) {
         params.encodings = [{}];
@@ -114,7 +110,7 @@ export class WebRTCSignaler {
 
       this.log(
         "NET",
-        `✓ Canlı Kalite Uygulandı: ${width}x${height} @ ${fps} FPS | ${(bitrateKbps / 1000).toFixed(1)} Mbps | ${params.degradationPreference}`,
+        `✓ Canlı Kalite: ${width}x${height} @ ${fps} FPS | ${(bitrateKbps / 1000).toFixed(1)} Mbps | ${params.degradationPreference}`,
         "ok"
       );
       return true;
@@ -273,7 +269,7 @@ export class WebRTCSignaler {
     this.dataChannel.binaryType = "arraybuffer";
 
     this.dataChannel.onopen = () => {
-      this.log("NET", "✓ DATA CHANNEL AÇILDI! P2P tuş ve kalite kontrolü aktif.", "ok");
+      this.log("NET", "✓ DATA CHANNEL AÇILDI! Tam kol + kalite kontrolü aktif.", "ok");
       if (this.onConnected) this.onConnected();
     };
 

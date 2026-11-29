@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PES 2013 WebRTC PS Kafe v3 - Canlı Kalite & Ultra Düşük Gecikme</title>
+  <title>PES 2013 WebRTC PS Kafe v4 - Tam Xbox 360 Kol + Canlı Kalite</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -23,38 +23,38 @@
     header h1 { font-size: 1.08rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
     header .status-tag { font-size: 0.76rem; padding: 0.24rem 0.7rem; border-radius: 999px; background: #334155; }
 
-    .main-container { flex: 1; display: grid; grid-template-columns: 405px 1fr; gap: 0.9rem; padding: 0.9rem; }
+    .main-container { flex: 1; display: grid; grid-template-columns: 410px 1fr; gap: 0.9rem; padding: 0.9rem; }
 
-    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; border: 1px solid #1e293b; overflow-y: auto; max-height: calc(100vh - 70px); }
-    .card-section { display: flex; flex-direction: column; gap: 0.3rem; }
-    .card-section label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.68rem; border: 1px solid #1e293b; overflow-y: auto; max-height: calc(100vh - 70px); }
+    .card-section { display: flex; flex-direction: column; gap: 0.28rem; }
+    .card-section label { font-size: 0.71rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
     input[type="text"], select {
       width: 100%; background: #090d16; border: 1px solid #334155; color: var(--text);
-      padding: 0.46rem 0.65rem; border-radius: 6px; font-size: 0.82rem;
+      padding: 0.45rem 0.62rem; border-radius: 6px; font-size: 0.81rem;
     }
 
     button {
-      flex: 1; background: var(--accent); color: #000; border: none; padding: 0.58rem 0.75rem;
-      border-radius: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+      flex: 1; background: var(--accent); color: #000; border: none; padding: 0.56rem 0.72rem;
+      border-radius: 6px; font-weight: 600; font-size: 0.81rem; cursor: pointer; transition: all 0.15s;
     }
     button:hover:not(:disabled) { background: var(--accent-hover); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.btn-secondary { background: #1e293b; color: #fff; border: 1px solid #334155; }
     button.btn-sm { padding: 0.24rem 0.48rem; font-size: 0.71rem; flex: initial; }
-    button.preset-btn { padding: 0.35rem 0.4rem; font-size: 0.72rem; background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+    button.preset-btn { padding: 0.34rem 0.38rem; font-size: 0.71rem; background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
     button.preset-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
 
-    .quality-box { background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.45rem; }
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .quality-box { background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.32rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.38rem; }
 
-    .log-container { flex: 1; display: flex; flex-direction: column; background: #06090e; border-radius: 8px; border: 1px solid #1e293b; overflow: hidden; min-height: 150px; }
+    .log-container { flex: 1; display: flex; flex-direction: column; background: #06090e; border-radius: 8px; border: 1px solid #1e293b; overflow: hidden; min-height: 135px; }
     .log-tabs { display: flex; background: #0c121d; border-bottom: 1px solid #1e293b; overflow-x: auto; }
-    .log-tab { padding: 0.35rem 0.5rem; font-size: 0.7rem; font-weight: 600; cursor: pointer; color: #94a3b8; border-right: 1px solid #1e293b; user-select: none; }
+    .log-tab { padding: 0.34rem 0.48rem; font-size: 0.69rem; font-weight: 600; cursor: pointer; color: #94a3b8; border-right: 1px solid #1e293b; user-select: none; }
     .log-tab.active { color: var(--accent); background: #06090e; border-bottom: 2px solid var(--accent); }
-    .log-actions { margin-left: auto; display: flex; align-items: center; padding-right: 0.35rem; gap: 0.25rem; }
-    .log-box { flex: 1; padding: 0.5rem; font-family: "Consolas", "Fira Code", monospace; font-size: 0.71rem; line-height: 1.4; overflow-y: auto; white-space: pre-wrap; word-break: break-all; max-height: 170px; }
+    .log-actions { margin-left: auto; display: flex; align-items: center; padding-right: 0.32rem; gap: 0.25rem; }
+    .log-box { flex: 1; padding: 0.48rem; font-family: "Consolas", "Fira Code", monospace; font-size: 0.7rem; line-height: 1.4; overflow-y: auto; white-space: pre-wrap; word-break: break-all; max-height: 155px; }
     .log-item-sys { color: #38bdf8; }
     .log-item-net { color: #a78bfa; }
     .log-item-dump { color: #facc15; }
@@ -75,14 +75,14 @@
     video.sharp-mode { image-rendering: crisp-edges; filter: contrast(1.04) saturate(1.05); }
     .placeholder-msg { color: var(--text-muted); text-align: center; max-width: 500px; line-height: 1.65; padding: 1rem; }
     .info-badge { font-size: 0.72rem; padding: 0.42rem; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); color: #bae6fd; }
-    .key-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem; font-size: 0.7rem; color: #cbd5e1; background: #090d16; padding: 0.45rem; border-radius: 6px; border: 1px solid #1e293b; }
-    .checkbox-row { display: flex; align-items: center; gap: 0.45rem; font-size: 0.74rem; color: #cbd5e1; cursor: pointer; user-select: none; }
+    .key-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.24rem; font-size: 0.69rem; color: #cbd5e1; background: #090d16; padding: 0.45rem; border-radius: 6px; border: 1px solid #1e293b; }
+    .checkbox-row { display: flex; align-items: center; gap: 0.45rem; font-size: 0.73rem; color: #cbd5e1; cursor: pointer; user-select: none; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>⚽ PES 2013 WebRTC PS Kafe v3</h1>
+    <h1>⚽ PES 2013 WebRTC PS Kafe v4</h1>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
       <span id="bridge-status" class="status-tag" style="background: #1e293b;">ViGEmBus Köprü: Kapalı</span>
       <span id="connection-tag" class="status-tag">P2P: Beklemede</span>
@@ -101,41 +101,41 @@
       <!-- 2. Oda Yönetimi -->
       <div class="card-section">
         <label>2. Oda Yönetimi (Host / Misafir)</label>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.3rem;">
-          <button id="btn-create-room" style="background: #38bdf8; color: #000; font-weight: 700; padding: 0.65rem;">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.28rem;">
+          <button id="btn-create-room" style="background: #38bdf8; color: #000; font-weight: 700; padding: 0.62rem;">
             🏠 1. ODA AÇ (Host - PC)
           </button>
         </div>
 
-        <div style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.48rem; display: flex; flex-direction: column; gap: 0.32rem;">
+        <div style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.46rem; display: flex; flex-direction: column; gap: 0.3rem;">
           <div style="font-size: 0.72rem; color: #94a3b8;">Misafir isen arkadaşının Key'ini gir:</div>
           <div style="display: flex; gap: 0.4rem;">
-            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)" style="font-size: 0.98rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
+            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)" style="font-size: 0.96rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
             <button id="btn-join-room" class="btn-secondary" style="font-weight: 700; white-space: nowrap;">
               🔗 2. KATIL
             </button>
           </div>
         </div>
 
-        <div id="room-key-display" style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.48rem; margin-top: 0.25rem; text-align: center;">
+        <div id="room-key-display" style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.46rem; margin-top: 0.22rem; text-align: center;">
           <div style="font-size: 0.72rem; color: #bae6fd;">Oda Key'in (Arkadaşına Gönder):</div>
-          <div id="generated-key-text" style="font-size: 1.45rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.1rem 0;">----</div>
+          <div id="generated-key-text" style="font-size: 1.42rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.08rem 0;">----</div>
           <button id="btn-copy-key" class="btn-sm" style="background: #38bdf8; color: #000; font-weight: 700; width: 100%;">
             📋 Key'i Kopyala
           </button>
         </div>
 
-        <div id="room-info-badge" class="info-badge" style="display: none; margin-top: 0.25rem;"></div>
+        <div id="room-info-badge" class="info-badge" style="display: none; margin-top: 0.22rem;"></div>
       </div>
 
-      <!-- 3. Görüntü Kalitesi Seçenekleri (Canlı Değiştirilebilir) -->
+      <!-- 3. Görüntü Kalitesi Seçenekleri -->
       <div class="card-section">
         <label>3. Görüntü Kalitesi (Maç Sırasında Canlı Değişir)</label>
         <div class="quality-box">
           <div class="preset-grid">
             <button class="preset-btn" data-preset="low">📶 Zayıf Ağ (480p 30)</button>
             <button class="preset-btn active" data-preset="esport">⚡ Espor (720p 60)</button>
-            <button class="preset-btn" data-preset="hd">⚖️ Net HD (720p 10M)</button>
+            <button class="preset-btn" data-preset="hd">⚖️ Net HD (720p 8M)</button>
             <button class="preset-btn" data-preset="ultra">💎 Full HD (1080p 60)</button>
           </div>
 
@@ -155,7 +155,7 @@
           </div>
 
           <div class="row-2">
-            <select id="q-bitrate" title="Bitrate (Görüntü Netliği)">
+            <select id="q-bitrate" title="Bitrate">
               <option value="1500">1.5 Mbps (Ekonomik)</option>
               <option value="3000">3 Mbps (Düşük Ping)</option>
               <option value="5000" selected>5 Mbps (Espor)</option>
@@ -163,29 +163,35 @@
               <option value="12000">12 Mbps (Yüksek)</option>
               <option value="18000">18 Mbps (Fiber/LAN)</option>
             </select>
-            <select id="q-priority" title="Gecikme / Netlik Önceliği">
+            <select id="q-priority" title="Öncelik">
               <option value="maintain-framerate" selected>⚡ Hız / FPS Önceliği</option>
               <option value="balanced">⚖️ Dengeli</option>
               <option value="maintain-resolution">💎 Netlik Önceliği</option>
             </select>
           </div>
 
-          <button id="btn-apply-quality" class="btn-secondary btn-sm" style="width: 100%; padding: 0.42rem;">
+          <button id="btn-apply-quality" class="btn-secondary btn-sm" style="width: 100%; padding: 0.4rem;">
             🎛️ Kaliteyi Canlı Uygula (Yayın Kesilmez)
           </button>
         </div>
       </div>
 
-      <!-- 4. Misafir Kontrolleri & Tek PC Test Koruması -->
+      <!-- 4. Misafir Tam Tuş Rehberi -->
       <div class="card-section">
-        <label>4. Misafir Kontrolleri (250Hz Kol + 0ms Klavye)</label>
+        <label>4. Misafir Tam Xbox 360 Kontrolleri</label>
         <div class="key-grid">
-          <span><strong>Ok Tuşları:</strong> Yön</span>
-          <span><strong>X / Z:</strong> Pas / Şut</span>
-          <span><strong>C / A:</strong> Orta / Ara Pas</span>
-          <span><strong>Q / E:</strong> L1 / R1</span>
+          <span><strong>Ok Tuşları:</strong> Yön (D-Pad)</span>
+          <span><strong>S:</strong> Pas (A / Cross)</span>
+          <span><strong>D:</strong> Şut (X / Square)</span>
+          <span><strong>A:</strong> Orta (B / Circle)</span>
+          <span><strong>W:</strong> Uzun / Ara Pas (Y)</span>
+          <span><strong>Q / E:</strong> L1 / R1 (LB/RB)</span>
+          <span><strong>Z / C:</strong> L2 / R2 (LT/RT)</span>
+          <span><strong>V / B:</strong> L3 / R3 (Analog Tık)</span>
+          <span><strong>I / K / J / L:</strong> Sağ Analog</span>
+          <span><strong>Enter / Space:</strong> Start / Select</span>
         </div>
-        <label class="checkbox-row" style="margin-top: 0.25rem;">
+        <label class="checkbox-row" style="margin-top: 0.22rem;">
           <input type="checkbox" id="chk-ignore-gamepad" />
           <span>Sadece Klavye (Aynı PC testinde sanal kol döngüsünü engelle)</span>
         </label>
@@ -206,7 +212,7 @@
         <div id="log-output" class="log-box"></div>
       </div>
 
-      <button id="btn-share-screen" style="background: var(--success); color: #fff; font-size: 0.92rem; font-weight: 700;" disabled>
+      <button id="btn-share-screen" style="background: var(--success); color: #fff; font-size: 0.91rem; font-weight: 700;" disabled>
         📺 PES 2013 Ekranını Paylaş
       </button>
     </div>
@@ -229,10 +235,10 @@
       <div id="game-container">
         <video id="remote-stream-video" autoplay playsinline muted disablepictureinpicture style="display: none;"></video>
         <div id="game-placeholder" class="placeholder-msg">
-          <p style="font-weight: 700; color: #f8fafc; font-size: 1.08rem;">PES 2013 WebRTC PS Kafe v3</p>
+          <p style="font-weight: 700; color: #f8fafc; font-size: 1.08rem;">PES 2013 WebRTC PS Kafe v4</p>
           <p style="margin-top: 0.55rem; font-size: 0.84rem; color: #94a3b8;">
-            Sol panelden <strong>Görüntü Kalitesi</strong> (360p–1080p, 30–60 FPS, 1.5–18 Mbps) seçebilir, maç sırasında yayını kapatmadan canlı değiştirebilirsiniz.<br><br>
-            Misafir de kendi ekranından kalite seçip <strong>Kaliteyi Canlı Uygula</strong> dediğinde Host'un yayını otomatik güncellenir.
+            <strong>Tam Xbox 360 Kol Desteği:</strong> A, B, X, Y, L1/R1, L2/R2 (Analog Tetik), L3/R3, D-Pad ve Çift Analog Çubuk (Sol + Sağ) tam destekli.<br><br>
+            Klavye düzeni: <strong>S</strong> Pas • <strong>D</strong> Şut • <strong>A</strong> Orta • <strong>W</strong> Uzun/Ara Pas • <strong>Q/E</strong> L1/R1 • <strong>Z/C</strong> L2/R2 • <strong>I/J/K/L</strong> Sağ Analog
           </p>
         </div>
       </div>
@@ -251,7 +257,7 @@
     const logBuffer = [];
 
     const PRESETS = {
-      low:    { res: "854x480",   fps: "30", bitrate: "2000",  priority: "maintain-framerate" },
+      low:    { res: "854x480",   fps: "30", bitrate: "1500",  priority: "maintain-framerate" },
       esport: { res: "1280x720",  fps: "60", bitrate: "5000",  priority: "maintain-framerate" },
       hd:     { res: "1280x720",  fps: "60", bitrate: "8000",  priority: "balanced" },
       ultra:  { res: "1920x1080", fps: "60", bitrate: "18000", priority: "maintain-resolution" }
@@ -310,7 +316,6 @@
       if ([...qPriority.options].some(o => o.value === opts.degradation)) qPriority.value = opts.degradation;
     }
 
-    // Hazır Kalite Profilleri (Preset Butonları)
     document.querySelectorAll(".preset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
@@ -318,11 +323,7 @@
         const p = PRESETS[btn.dataset.preset];
         qRes.value = p.res;
         qFps.value = p.fps;
-        if ([...qBitrate.options].some(o => o.value === p.bitrate)) {
-          qBitrate.value = p.bitrate;
-        } else {
-          qBitrate.value = "3000";
-        }
+        qBitrate.value = p.bitrate;
         qPriority.value = p.priority;
         applyOrRequestQuality();
       });
@@ -339,7 +340,7 @@
         signaler.sendControl({ type: "QUALITY_APPLIED", opts });
       } else {
         signaler.sendControl({ type: "QUALITY_REQ", opts });
-        log("NET", `Host'a kalite değişikliği isteği gönderildi: ${opts.width}x${opts.height} @ ${opts.fps} FPS`, "ok");
+        log("NET", `Host'a kalite isteği gönderildi: ${opts.width}x${opts.height} @ ${opts.fps} FPS`, "ok");
       }
     }
 
@@ -383,7 +384,7 @@
         localBridgeWs.onopen = () => {
           bridgeStatus.textContent = "ViGEmBus Köprü: Bağlı ✓";
           bridgeStatus.style.background = "#15803d";
-          log("PAD", "✓ Yerel ViGEmBus köprüsüne bağlandı!", "ok");
+          log("PAD", "✓ Yerel ViGEmBus köprüsüne (v4 Tam Kol) bağlandı!", "ok");
         };
 
         localBridgeWs.onclose = () => {
@@ -486,7 +487,7 @@
       await signaler.start();
     });
 
-    // Host: PES 2013 Penceresini Seçili Kaliteyle Paylaş
+    // Host: Ekran Paylaşımı
     btnShare.addEventListener("click", async () => {
       if (!isHost || !signaler) return;
       connectLocalBridge();
@@ -512,7 +513,7 @@
           <p style="font-weight:700; color:#4ade80; font-size:1.1rem;">✓ Canlı Yayın Aktif</p>
           <p style="margin-top:0.5rem; font-size:0.84rem; color:#94a3b8;">
             GPU yükünü azaltmak için Host önizlemesi kapalı.<br>
-            Sol panelden kaliteyi maç sırasında istediğin an değiştirebilirsin.
+            Doğrudan <strong>PES 2013</strong> penceresini ön plana alıp oynayabilirsin.
           </p>
         `;
         placeholder.style.display = "block";
@@ -530,7 +531,6 @@
       }
     });
 
-    // Gerçek RTT Ping + Canlı Çözünürlük & FPS Göstergesi
     function startMonitors() {
       setInterval(async () => {
         if (!signaler || !signaler.dataChannel || signaler.dataChannel.readyState !== "open") return;
@@ -552,108 +552,195 @@
       }, 1500);
     }
 
-    // Misafir: 0ms Klavye + 250Hz Gamepad + Sıra Numaralı (4 byte) Paket
+    // Misafir: 10-Byte Tam Xbox 360 Paket Formatı
+    // [0..1]: seq (uint16 LE)
+    // [2..3]: buttons (uint16 LE) -> 16 dijital tuş (A,B,X,Y,LB,RB,Back,Start,DPad,LT,RT,L3,R3)
+    // [4]:    lt (uint8 0..255)
+    // [5]:    rt (uint8 0..255)
+    // [6]:    lx (int8 -127..127)
+    // [7]:    ly (int8 -127..127, + = Yukarı)
+    // [8]:    rx (int8 -127..127)
+    // [9]:    ry (int8 -127..127, + = Yukarı)
     function setupGuestInputSync() {
       if (inputSyncStarted || isHost) return;
       inputSyncStarted = true;
 
-      let kbMask = 0;
-      let gpMask = 0;
-      let lastSentMask = -1;
+      let kbButtons = 0;
+      const kbRs = { up: false, down: false, left: false, right: false };
+
+      let gpButtons = 0;
+      let gpLt = 0, gpRt = 0, gpLx = 0, gpLy = 0, gpRx = 0, gpRy = 0;
+
+      let lastStateKey = "";
       let seq = 0;
 
-const keyMap = {
-  "KeyS": 0,       // A / Cross (Pas)
-  "KeyA": 1,       // B / Circle (Orta)
-  "KeyD": 2,       // X / Square (Şut)
-  "KeyW": 3,       // Y / Triangle (Uzun / Ara Pas)
-  "KeyQ": 4,       // L1 / LB (Oyuncu Değiştir)
-  "KeyE": 5,       // R1 / RB (Koşma)
-  "Space": 6,      // Select / Back
-  "Enter": 7,      // Start
-  "ArrowUp": 8,    // Yukarı
-  "ArrowDown": 9,  // Aşağı
-  "ArrowLeft": 10, // Sol
-  "ArrowRight": 11 // Sağ
-};
+      const keyMap = {
+        "KeyS": 0,         // A / Cross (Pas)
+        "KeyA": 1,         // B / Circle (Orta)
+        "KeyD": 2,         // X / Square (Şut)
+        "KeyW": 3,         // Y / Triangle (Uzun / Ara Pas)
+        "KeyQ": 4,         // LB / L1 (Oyuncu Değiştir)
+        "KeyE": 5,         // RB / R1 (Koşma)
+        "Space": 6,        // Back / Select
+        "Enter": 7,        // Start
+        "ArrowUp": 8,      // D-Pad Yukarı
+        "ArrowDown": 9,    // D-Pad Aşağı
+        "ArrowLeft": 10,   // D-Pad Sol
+        "ArrowRight": 11,  // D-Pad Sağ
+        "KeyZ": 12,        // LT / L2
+        "ShiftLeft": 12,   // LT / L2 alternatif
+        "KeyC": 13,        // RT / R2
+        "ControlLeft": 13, // RT / R2 alternatif
+        "KeyV": 14,        // L3 (Sol Analog Basma)
+        "KeyB": 15         // R3 (Sağ Analog Basma)
+      };
 
-      const pkt = new Uint16Array(2);
-
-      function sendPacket(mask) {
-        seq = (seq + 1) & 0xFFFF;
-        pkt[0] = seq;
-        pkt[1] = mask;
-        if (signaler) signaler.sendInput(pkt.buffer.slice(0));
+      function axisToInt8(val, deadzone = 0.14) {
+        if (Math.abs(val) < deadzone) return 0;
+        return Math.max(-127, Math.min(127, Math.round(val * 127)));
       }
 
-      function flushMask() {
-        const combined = kbMask | (chkIgnoreGamepad.checked ? 0 : gpMask);
-        if (combined === lastSentMask) return;
-        lastSentMask = combined;
-        hudInput.textContent = `0x${combined.toString(16).padStart(4, "0").toUpperCase()}`;
-        sendPacket(combined);
+      function buildAndSend(buttons, lt, rt, lx, ly, rx, ry) {
+        seq = (seq + 1) & 0xFFFF;
+        const buf = new ArrayBuffer(10);
+        const dv = new DataView(buf);
+        dv.setUint16(0, seq, true);
+        dv.setUint16(2, buttons, true);
+        dv.setUint8(4, lt);
+        dv.setUint8(5, rt);
+        dv.setInt8(6, lx);
+        dv.setInt8(7, ly);
+        dv.setInt8(8, rx);
+        dv.setInt8(9, ry);
+        if (signaler) signaler.sendInput(buf);
+      }
+
+      function flushState() {
+        const useGp = !chkIgnoreGamepad.checked;
+        const buttons = kbButtons | (useGp ? gpButtons : 0);
+
+        // LT & RT (Klavyeden Z/C veya Gamepad analog tetik)
+        const lt = Math.max((kbButtons & (1 << 12)) ? 255 : 0, useGp ? gpLt : 0);
+        const rt = Math.max((kbButtons & (1 << 13)) ? 255 : 0, useGp ? gpRt : 0);
+
+        // Sol Analog (Gamepad'den)
+        const lx = useGp ? gpLx : 0;
+        const ly = useGp ? gpLy : 0;
+
+        // Sağ Analog (Klavyeden I/K/J/L veya Gamepad'den)
+        let kbRx = (kbRs.right ? 127 : 0) - (kbRs.left ? 127 : 0);
+        let kbRy = (kbRs.up ? 127 : 0) - (kbRs.down ? 127 : 0);
+        const rx = kbRx !== 0 ? kbRx : (useGp ? gpRx : 0);
+        const ry = kbRy !== 0 ? kbRy : (useGp ? gpRy : 0);
+
+        const stateKey = `${buttons}|${lt}|${rt}|${lx}|${ly}|${rx}|${ry}`;
+        if (stateKey === lastStateKey) return;
+        lastStateKey = stateKey;
+
+        hudInput.textContent = `0x${buttons.toString(16).padStart(4, "0").toUpperCase()}`;
+        buildAndSend(buttons, lt, rt, lx, ly, rx, ry);
+
+        // Dijital tuş değişiminde paket kaybına karşı 12ms sonra tek yedek paket
+        const snapKey = stateKey;
         setTimeout(() => {
-          if (lastSentMask === combined) sendPacket(combined);
+          if (lastStateKey === snapKey) {
+            buildAndSend(buttons, lt, rt, lx, ly, rx, ry);
+          }
         }, 12);
       }
 
-      chkIgnoreGamepad.addEventListener("change", flushMask);
+      chkIgnoreGamepad.addEventListener("change", flushState);
 
       window.addEventListener("keydown", (e) => {
         if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
+        let handled = false;
         if (e.code in keyMap) {
+          kbButtons |= (1 << keyMap[e.code]);
+          handled = true;
+        }
+        if (e.code === "KeyI") { kbRs.up = true; handled = true; }
+        if (e.code === "KeyK") { kbRs.down = true; handled = true; }
+        if (e.code === "KeyJ") { kbRs.left = true; handled = true; }
+        if (e.code === "KeyL") { kbRs.right = true; handled = true; }
+
+        if (handled) {
           e.preventDefault();
-          kbMask |= (1 << keyMap[e.code]);
-          flushMask();
+          flushState();
         }
       });
 
       window.addEventListener("keyup", (e) => {
+        let handled = false;
         if (e.code in keyMap) {
-          kbMask &= ~(1 << keyMap[e.code]);
-          flushMask();
+          kbButtons &= ~(1 << keyMap[e.code]);
+          handled = true;
         }
+        if (e.code === "KeyI") { kbRs.up = false; handled = true; }
+        if (e.code === "KeyK") { kbRs.down = false; handled = true; }
+        if (e.code === "KeyJ") { kbRs.left = false; handled = true; }
+        if (e.code === "KeyL") { kbRs.right = false; handled = true; }
+
+        if (handled) flushState();
       });
 
       window.addEventListener("blur", () => {
-        kbMask = 0;
-        flushMask();
+        kbButtons = 0;
+        kbRs.up = kbRs.down = kbRs.left = kbRs.right = false;
+        flushState();
       });
 
+      // 250 Hz (4ms) Tam Xbox/PS Gamepad Okuma (16 Tuş + LT/RT Analog + Sol/Sağ Analog)
       setInterval(() => {
         if (chkIgnoreGamepad.checked) {
-          if (gpMask !== 0) { gpMask = 0; flushMask(); }
+          if (gpButtons || gpLt || gpRt || gpLx || gpLy || gpRx || gpRy) {
+            gpButtons = gpLt = gpRt = gpLx = gpLy = gpRx = gpRy = 0;
+            flushState();
+          }
           return;
         }
+
         const pads = navigator.getGamepads ? navigator.getGamepads() : [];
         const gp = pads[0];
         if (!gp) {
-          if (gpMask !== 0) { gpMask = 0; flushMask(); }
+          if (gpButtons || gpLt || gpRt || gpLx || gpLy || gpRx || gpRy) {
+            gpButtons = gpLt = gpRt = gpLx = gpLy = gpRx = gpRy = 0;
+            flushState();
+          }
           return;
         }
 
         let mask = 0;
-        if (gp.buttons[0]?.pressed) mask |= 1 << 0;
-        if (gp.buttons[1]?.pressed) mask |= 1 << 1;
-        if (gp.buttons[2]?.pressed) mask |= 1 << 2;
-        if (gp.buttons[3]?.pressed) mask |= 1 << 3;
-        if (gp.buttons[4]?.pressed) mask |= 1 << 4;
-        if (gp.buttons[5]?.pressed) mask |= 1 << 5;
-        if (gp.buttons[8]?.pressed) mask |= 1 << 6;
-        if (gp.buttons[9]?.pressed) mask |= 1 << 7;
+        if (gp.buttons[0]?.pressed)  mask |= 1 << 0;  // A
+        if (gp.buttons[1]?.pressed)  mask |= 1 << 1;  // B
+        if (gp.buttons[2]?.pressed)  mask |= 1 << 2;  // X
+        if (gp.buttons[3]?.pressed)  mask |= 1 << 3;  // Y
+        if (gp.buttons[4]?.pressed)  mask |= 1 << 4;  // LB
+        if (gp.buttons[5]?.pressed)  mask |= 1 << 5;  // RB
+        if (gp.buttons[8]?.pressed)  mask |= 1 << 6;  // Back
+        if (gp.buttons[9]?.pressed)  mask |= 1 << 7;  // Start
+        if (gp.buttons[12]?.pressed) mask |= 1 << 8;  // D-Pad Up
+        if (gp.buttons[13]?.pressed) mask |= 1 << 9;  // D-Pad Down
+        if (gp.buttons[14]?.pressed) mask |= 1 << 10; // D-Pad Left
+        if (gp.buttons[15]?.pressed) mask |= 1 << 11; // D-Pad Right
+        if (gp.buttons[6]?.pressed)  mask |= 1 << 12; // LT
+        if (gp.buttons[7]?.pressed)  mask |= 1 << 13; // RT
+        if (gp.buttons[10]?.pressed) mask |= 1 << 14; // L3
+        if (gp.buttons[11]?.pressed) mask |= 1 << 15; // R3
 
-        const axX = gp.axes[0] || 0;
-        const axY = gp.axes[1] || 0;
-        if (gp.buttons[12]?.pressed || axY < -0.4) mask |= 1 << 8;
-        if (gp.buttons[13]?.pressed || axY >  0.4) mask |= 1 << 9;
-        if (gp.buttons[14]?.pressed || axX < -0.4) mask |= 1 << 10;
-        if (gp.buttons[15]?.pressed || axX >  0.4) mask |= 1 << 11;
+        gpButtons = mask;
+        gpLt = Math.round((gp.buttons[6]?.value || 0) * 255);
+        gpRt = Math.round((gp.buttons[7]?.value || 0) * 255);
 
-        gpMask = mask;
-        flushMask();
+        // Browser Gamepad API'de Y ekseni yukarı=-1, XInput'ta yukarı=+1 -> ters çevir
+        gpLx = axisToInt8(gp.axes[0] || 0);
+        gpLy = axisToInt8(-(gp.axes[1] || 0));
+        gpRx = axisToInt8(gp.axes[2] || 0);
+        gpRy = axisToInt8(-(gp.axes[3] || 0));
+
+        flushState();
       }, 4);
 
-      log("PAD", "Misafir 250Hz Gamepad + 0ms Klavye okuyucu aktif.", "ok");
+      log("PAD", "Misafir Tam Xbox 360 Kol + Klavye okuyucu (250Hz) aktif.", "ok");
     }
 
     let lastSeq = -1;
@@ -680,18 +767,19 @@ const keyMap = {
         return;
       }
 
-      if (u8.length === 4) {
-        const view = new Uint16Array(arrayBuffer);
-        const seq = view[0];
-        const remoteMask = view[1];
-
+      // 10-Byte Tam Kol Paketi: [seq:2][payload:8]
+      if (u8.length === 10) {
+        const dv = new DataView(arrayBuffer);
+        const seq = dv.getUint16(0, true);
         if (!isNewerSeq(seq, lastSeq)) return;
         lastSeq = seq;
 
-        hudInput.textContent = `0x${remoteMask.toString(16).padStart(4, "0").toUpperCase()}`;
+        const buttons = dv.getUint16(2, true);
+        hudInput.textContent = `0x${buttons.toString(16).padStart(4, "0").toUpperCase()}`;
 
         if (isHost && localBridgeWs && localBridgeWs.readyState === WebSocket.OPEN) {
-          localBridgeWs.send(new Uint16Array([remoteMask]).buffer);
+          // Son 8 byte'ı doğrudan bridge.py'ye aktar
+          localBridgeWs.send(arrayBuffer.slice(2));
         }
       }
     }

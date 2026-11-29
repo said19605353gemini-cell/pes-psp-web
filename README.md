@@ -1,14 +1,20 @@
-# PES 2013 WebRTC PS Kafe (v3 - Canlı Görüntü Kalitesi + Ultra Düşük Gecikme)
+# PES 2013 WebRTC PS Kafe (v4 - Tam Xbox 360 Kol + Canlı Kalite)
 
-## v3 Yenilikleri
-- **Canlı Görüntü Kalitesi Kontrolü (Yayın Kesilmez):**
-  - 4 hazır profil: Zayıf Ağ (480p 30), Espor (720p 60), Net HD (720p 8M), Full HD (1080p 60).
-  - Manuel ayarlar: Çözünürlük (360p / 480p / 540p / 720p / 1080p), FPS (30 / 45 / 60), Bitrate (1.5 – 18 Mbps), Öncelik Modu (Hız / Dengeli / Netlik).
-  - Misafir de kendi ekranından kalite seçip Host'a canlı uygulatabilir.
-  - Misafir ekranında **Keskinlik Filtresi (Sharp Mode)** butonu.
-- **Tek PC Test Koruması:** Misafir tarafında "Sadece Klavye" seçeneği ile aynı PC'de test ederken sanal Xbox kolu döngüsü engellenir.
+## Misafir Klavye Kontrolleri (Tüm Xbox 360 Tuşları)
+- **Ok Tuşları:** Yön (D-Pad)
+- **S:** Pas (A / Cross)
+- **D:** Şut (X / Square)
+- **A:** Orta (B / Circle)
+- **W:** Uzun / Ara Pas (Y / Triangle)
+- **Q / E:** L1 / R1 (LB / RB)
+- **Z / C (veya Sol Shift / Sol Ctrl):** L2 / R2 (LT / RT)
+- **V / B:** L3 / R3 (Sol / Sağ Analog Tıklama)
+- **I / K / J / L:** Sağ Analog (Çalım / Takım Arkadaşı)
+- **Enter / Space:** Start / Select
+
+*(Misafir fiziksel Gamepad takarsa tüm 16 tuş, analog LT/RT tetikler ve Sol/Sağ analog çubuklar 250 Hz ile otomatik iletilir.)*
 
 ## Kurulum
 1. `index.html` ve `signaling.js` dosyalarını GitHub Pages reponuza yükleyin.
-2. Host PC'de `baslat_kopru.bat` dosyasını çalıştırın.
-3. PES 2013 `settings.exe` -> `Windowed` + `Controller 2 = Controller (XBOX 360 For Windows)` ayarlayın.
+2. Host PC'de **yeni `bridge.py`** dosyasını `baslat_kopru.bat` ile çalıştırın.
+3. PES 2013 `settings.exe` -> `Görüntüle: Pencere` + `KntrlChz: XInput` seçin.

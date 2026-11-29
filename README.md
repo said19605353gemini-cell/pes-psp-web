@@ -1,20 +1,11 @@
-# PES 2013 WebRTC PS Kafe (v4 - Tam Xbox 360 Kol + Canlı Kalite)
+# PES 2013 WebRTC PS Kafe (v5 - Tam SYS DEBUG & DUMP)
 
-## Misafir Klavye Kontrolleri (Tüm Xbox 360 Tuşları)
-- **Ok Tuşları:** Yön (D-Pad)
-- **S:** Pas (A / Cross)
-- **D:** Şut (X / Square)
-- **A:** Orta (B / Circle)
-- **W:** Uzun / Ara Pas (Y / Triangle)
-- **Q / E:** L1 / R1 (LB / RB)
-- **Z / C (veya Sol Shift / Sol Ctrl):** L2 / R2 (LT / RT)
-- **V / B:** L3 / R3 (Sol / Sağ Analog Tıklama)
-- **I / K / J / L:** Sağ Analog (Çalım / Takım Arkadaşı)
-- **Enter / Space:** Start / Select
-
-*(Misafir fiziksel Gamepad takarsa tüm 16 tuş, analog LT/RT tetikler ve Sol/Sağ analog çubuklar 250 Hz ile otomatik iletilir.)*
-
-## Kurulum
-1. `index.html` ve `signaling.js` dosyalarını GitHub Pages reponuza yükleyin.
-2. Host PC'de **yeni `bridge.py`** dosyasını `baslat_kopru.bat` ile çalıştırın.
-3. PES 2013 `settings.exe` -> `Görüntüle: Pencere` + `KntrlChz: XInput` seçin.
+## Sorun Teşhisi (Ne Hata Varsa Görme)
+1. **Tarayıcıda (`index.html`):**
+   - Sol panelde **TX / RX / WS / SON TUŞ / XINPUT SLOT / HATA SAYISI** canlı görünür.
+   - `SYS DUMP` veya `📋 TAM SYS DUMP KOPYALA` butonuna basarak tüm sürüm, WebRTC, DataChannel, WebSocket, XInput slot ve hata kayıtlarını tek seferde kopyalayabilirsin.
+   - `🧪 TEST TUŞU GÖNDER` butonuyla tek tıkla 300ms Sağ+Pas darbesi gönderip zinciri test edebilirsin.
+   - `index.html` ve `signaling.js` sürümleri uyuşmazsa (GitHub cache sorunu) anında kırmızı uyarı verir.
+2. **Host PC'de (`bridge.py` + `diag_test.py`):**
+   - `bridge.py` her gelen tuşu konsola ve `bridge_debug.log` dosyasına yazar; aktif XInput slotlarını tarayıcıya geri bildirir.
+   - `diag_test.bat` dosyasını çalıştırarak ViGEmBus + XInput + Port 8765 testini yapıp `sys_dump.txt` alabilirsin.

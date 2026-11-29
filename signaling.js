@@ -1,6 +1,9 @@
-// Ultra-Low-Latency WebRTC + Firebase Sinyalleşme (Canlı Kalite Kontrolü + H.264 + Tam Kol Desteği)
+// v5 - Ultra-Low-Latency WebRTC + Firebase Sinyalleşme + Debug Telemetry
+export const SIGNALING_VERSION = "v5";
+
 export class WebRTCSignaler {
   constructor(firebaseDb, roomId, isHost, rtcConfig = null) {
+    this.version = SIGNALING_VERSION;
     this.db = firebaseDb;
     this.roomId = roomId;
     this.isHost = isHost;
@@ -29,7 +32,6 @@ export class WebRTCSignaler {
 
   log(category, msg, type = "") {
     if (this.onStateChange) this.onStateChange(category, msg, type);
-    console.log(`[${category}] [WebRTC-${this.isHost ? "Host" : "Peer"}]`, msg);
   }
 
   _addInterval(fn, ms) {
@@ -45,11 +47,7 @@ export class WebRTCSignaler {
     const caps = RTCRtpSender.getCapabilities("video");
     if (!caps || !caps.codecs) return;
 
-    const h264Baseline = [];
-    const h264Other = [];
-    const vp8 = [];
-    const rest = [];
-
+    const h264Baseline = [], h264Other = [], vp8 = [], rest = [];
     for (const c of caps.codecs) {
       const mime = (c.mimeType || "").toLowerCase();
       const fmtp = (c.sdpFmtpLine || "").toLowerCase();
@@ -68,15 +66,14 @@ export class WebRTCSignaler {
       try {
         transceiver.setCodecPreferences(ordered);
         this.log("NET", `Video kodek önceliği: ${ordered[0].mimeType}`, "ok");
-      } catch (e) {}
+      } catch (e) {
+        this.log("ERR", `Kodek tercihi hatası: ${e.message}`, "err");
+      }
     }
   }
 
   optimizeSdp(sdp) {
-    return sdp.replace(
-      /(a=fmtp:\d+ .*minptime=10.*)/g,
-      "$1;maxptime=10;useinbandfec=0"
-    );
+    return sdp.replace(/(a=fmtp:\d+ .*minptime=10.*)/g, "$1;maxptime=10;useinbandfec=0");
   }
 
   async applyVideoQuality({ width, height, fps, bitrateKbps, degradation, contentHint }) {
@@ -84,9 +81,7 @@ export class WebRTCSignaler {
     const track = this.videoSender.track;
 
     try {
-      if ("contentHint" in track && contentHint) {
-        track.contentHint = contentHint;
-      }
+      if ("contentHint" in track && contentHint) track.contentHint = contentHint;
 
       if (typeof track.applyConstraints === "function") {
         await track.applyConstraints({
@@ -97,9 +92,7 @@ export class WebRTCSignaler {
       }
 
       const params = this.videoSender.getParameters();
-      if (!params.encodings || params.encodings.length === 0) {
-        params.encodings = [{}];
-      }
+      if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
       params.degradationPreference = degradation || "maintain-framerate";
       params.encodings[0].maxBitrate = bitrateKbps * 1000;
       params.encodings[0].maxFramerate = fps;
@@ -108,14 +101,10 @@ export class WebRTCSignaler {
       params.encodings[0].networkPriority = "high";
       await this.videoSender.setParameters(params);
 
-      this.log(
-        "NET",
-        `✓ Canlı Kalite: ${width}x${height} @ ${fps} FPS | ${(bitrateKbps / 1000).toFixed(1)} Mbps | ${params.degradationPreference}`,
-        "ok"
-      );
+      this.log("NET", `✓ Canlı Kalite: ${width}x${height} @ ${fps} FPS | ${(bitrateKbps / 1000).toFixed(1)} Mbps`, "ok");
       return true;
     } catch (err) {
-      this.log("NET", `Kalite güncelleme uyarısı: ${err.message}`, "err");
+      this.log("ERR", `Kalite güncelleme hatası: ${err.message}`, "err");
       return false;
     }
   }
@@ -124,8 +113,7 @@ export class WebRTCSignaler {
     this.localStream = stream;
     this.videoSender = null;
 
-    const senders = this.pc.getSenders();
-    for (const sender of senders) {
+    for (const sender of this.pc.getSenders()) {
       if (sender.track) {
         try { this.pc.removeTrack(sender); } catch (e) {}
       }
@@ -133,14 +121,12 @@ export class WebRTCSignaler {
 
     for (const track of stream.getTracks()) {
       const sender = this.pc.addTrack(track, stream);
-
       if (track.kind === "video") {
         this.videoSender = sender;
         const transceiver = this.pc.getTransceivers().find(t => t.sender === sender);
         this.preferLowLatencyCodec(transceiver);
         await this.applyVideoQuality(qualityOpts);
       }
-
       this.log("NET", `Canlı Kanal Eklendi: ${track.kind} (${track.label || "Ekran"})`, "ok");
     }
 
@@ -151,11 +137,10 @@ export class WebRTCSignaler {
         const offer = await this.pc.createOffer();
         const tunedOffer = { type: offer.type, sdp: this.optimizeSdp(offer.sdp) };
         await this.pc.setLocalDescription(tunedOffer);
-        this.log("NET", `Yayın teklifi (#${seq}) gönderiliyor...`);
         await this.setRoomData("streamOffer", { sdp: tunedOffer.sdp, type: tunedOffer.type, seq });
         this.listenStreamAnswer(seq);
       } catch (err) {
-        this.log("NET", `Stream Offer hatası: ${err.message}`, "err");
+        this.log("ERR", `Stream Offer hatası: ${err.message}`, "err");
       }
     }
   }
@@ -167,15 +152,17 @@ export class WebRTCSignaler {
         const answer = await res.json();
         if (answer && answer.seq === expectedSeq) {
           clearInterval(pollId);
-          this.log("NET", "Misafirden yayın onayı alındı, canlı yayın aktif!", "ok");
           await this.pc.setRemoteDescription(new RTCSessionDescription({ sdp: answer.sdp, type: answer.type }));
+          this.log("NET", "✓ Misafirden yayın onayı alındı!", "ok");
         }
-      } catch (e) {}
+      } catch (e) {
+        this.log("ERR", `StreamAnswer hatası: ${e.message}`, "err");
+      }
     }, 350);
   }
 
   async start() {
-    this.log("NET", `Ultra-Low-Latency WebRTC başlatılıyor (${this.rtcConfig.iceServers.length} STUN).`);
+    this.log("NET", `WebRTC (${this.version}) başlatılıyor...`);
 
     this.pc.oniceconnectionstatechange = () => {
       const state = this.pc.iceConnectionState;
@@ -185,15 +172,18 @@ export class WebRTCSignaler {
       this.log("NET", `ICE Durumu: [${state.toUpperCase()}]`, type);
     };
 
-    this.pc.ontrack = (event) => {
-      this.log("NET", `Host canlı akışı alındı (${event.track.kind}) - Zero-Buffer aktif`, "ok");
+    this.pc.onconnectionstatechange = () => {
+      const state = this.pc.connectionState;
+      this.log("NET", `Peer Durumu: [${state.toUpperCase()}]`, state === "failed" ? "err" : "");
+    };
 
+    this.pc.ontrack = (event) => {
+      this.log("NET", `Host canlı akışı alındı (${event.track.kind})`, "ok");
       if (event.receiver) {
         if ("playoutDelayHint" in event.receiver) event.receiver.playoutDelayHint = 0;
         if ("jitterBufferTarget" in event.receiver) event.receiver.jitterBufferTarget = 0;
         if ("jitterBufferDelayHint" in event.receiver) event.receiver.jitterBufferDelayHint = 0;
       }
-
       if (this.onRemoteStream && event.streams && event.streams[0]) {
         this.onRemoteStream(event.streams[0]);
       }
@@ -210,15 +200,10 @@ export class WebRTCSignaler {
       this.setupDataChannel();
 
       this.pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          this.pushIceCandidate("hostCandidates", event.candidate.toJSON());
-        }
+        if (event.candidate) this.pushIceCandidate("hostCandidates", event.candidate.toJSON());
       };
 
-      const offer = await this.pc.createOffer({
-        offerToReceiveAudio: false,
-        offerToReceiveVideo: false
-      });
+      const offer = await this.pc.createOffer({ offerToReceiveAudio: false, offerToReceiveVideo: false });
       await this.pc.setLocalDescription(offer);
       await this.setRoomData("offer", { sdp: offer.sdp, type: offer.type });
       this.log("NET", "Oda açıldı. Misafir bekleniyor...", "ok");
@@ -233,9 +218,7 @@ export class WebRTCSignaler {
       };
 
       this.pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          this.pushIceCandidate("peerCandidates", event.candidate.toJSON());
-        }
+        if (event.candidate) this.pushIceCandidate("peerCandidates", event.candidate.toJSON());
       };
 
       this.listenOffer();
@@ -252,15 +235,16 @@ export class WebRTCSignaler {
         const offer = await res.json();
         if (offer && offer.seq && offer.seq > lastHandledSeq) {
           lastHandledSeq = offer.seq;
-          this.log("NET", `Host yayın teklifi (#${offer.seq}) alındı, onaylanıyor...`, "ok");
           await this.pc.setRemoteDescription(new RTCSessionDescription({ sdp: offer.sdp, type: offer.type }));
           const answer = await this.pc.createAnswer();
           const tunedAnswer = { type: answer.type, sdp: this.optimizeSdp(answer.sdp) };
           await this.pc.setLocalDescription(tunedAnswer);
           await this.setRoomData("streamAnswer", { sdp: tunedAnswer.sdp, type: tunedAnswer.type, seq: offer.seq });
-          this.log("NET", "Yayın onayı gönderildi!", "ok");
+          this.log("NET", "✓ Yayın onayı gönderildi!", "ok");
         }
-      } catch (e) {}
+      } catch (e) {
+        this.log("ERR", `StreamOffer hatası: ${e.message}`, "err");
+      }
     }, 350);
   }
 
@@ -269,12 +253,16 @@ export class WebRTCSignaler {
     this.dataChannel.binaryType = "arraybuffer";
 
     this.dataChannel.onopen = () => {
-      this.log("NET", "✓ DATA CHANNEL AÇILDI! Tam kol + kalite kontrolü aktif.", "ok");
+      this.log("NET", "✓ DATA CHANNEL AÇILDI!", "ok");
       if (this.onConnected) this.onConnected();
     };
 
+    this.dataChannel.onerror = (e) => {
+      this.log("ERR", `DataChannel hatası: ${e.message || "bilinmiyor"}`, "err");
+    };
+
     this.dataChannel.onclose = () => {
-      this.log("NET", "Data Channel kapandı.", "err");
+      this.log("ERR", "DataChannel kapandı.", "err");
     };
 
     this.dataChannel.onmessage = (event) => {
@@ -282,7 +270,9 @@ export class WebRTCSignaler {
         try {
           const obj = JSON.parse(event.data);
           if (this.onControlMessage) this.onControlMessage(obj);
-        } catch (e) {}
+        } catch (e) {
+          this.log("ERR", `Control JSON parse hatası: ${e.message}`, "err");
+        }
       } else if (this.onRemoteInput) {
         this.onRemoteInput(event.data);
       }
@@ -291,16 +281,20 @@ export class WebRTCSignaler {
 
   sendInput(data) {
     if (this.dataChannel && this.dataChannel.readyState === "open") {
-      if (this.dataChannel.bufferedAmount < 1024) {
+      if (this.dataChannel.bufferedAmount < 2048) {
         this.dataChannel.send(data);
+        return true;
       }
     }
+    return false;
   }
 
   sendControl(obj) {
     if (this.dataChannel && this.dataChannel.readyState === "open") {
       this.dataChannel.send(JSON.stringify(obj));
+      return true;
     }
+    return false;
   }
 
   async dumpStats() {
@@ -309,43 +303,36 @@ export class WebRTCSignaler {
     stats.forEach((report) => {
       if (report.type === "candidate-pair" && report.state === "succeeded") {
         const rtt = report.currentRoundTripTime ? (report.currentRoundTripTime * 1000).toFixed(1) + "ms" : "N/A";
-        dump.push(`[Pair] RTT: ${rtt} | Sent: ${report.bytesSent || 0}B | Recv: ${report.bytesReceived || 0}B`);
+        dump.push(`[Pair] RTT=${rtt} | Sent=${report.bytesSent || 0}B | Recv=${report.bytesReceived || 0}`);
       }
       if (report.type === "inbound-rtp" && report.kind === "video") {
-        const jb = report.jitterBufferEmittedCount
-          ? ((report.jitterBufferDelay / report.jitterBufferEmittedCount) * 1000).toFixed(1) + "ms"
-          : "N/A";
-        const dec = report.framesDecoded
-          ? ((report.totalDecodeTime / report.framesDecoded) * 1000).toFixed(1) + "ms"
-          : "N/A";
-        dump.push(`[Video In] ${report.frameWidth || 0}x${report.frameHeight || 0} @ ${report.framesPerSecond || 0} FPS | JitterBuf: ${jb} | Decode: ${dec} | Drop: ${report.framesDropped || 0}`);
+        const jb = report.jitterBufferEmittedCount ? ((report.jitterBufferDelay / report.jitterBufferEmittedCount) * 1000).toFixed(1) + "ms" : "N/A";
+        const dec = report.framesDecoded ? ((report.totalDecodeTime / report.framesDecoded) * 1000).toFixed(1) + "ms" : "N/A";
+        dump.push(`[Video IN] ${report.frameWidth || 0}x${report.frameHeight || 0} @ ${report.framesPerSecond || 0}fps | JB=${jb} | Dec=${dec} | Drop=${report.framesDropped || 0}`);
       }
       if (report.type === "outbound-rtp" && report.kind === "video") {
-        const enc = report.framesEncoded
-          ? ((report.totalEncodeTime / report.framesEncoded) * 1000).toFixed(1) + "ms"
-          : "N/A";
-        dump.push(`[Video Out] ${report.frameWidth || 0}x${report.frameHeight || 0} @ ${report.framesPerSecond || 0} FPS | Encode: ${enc} | Limiter: ${report.qualityLimitationReason || "none"}`);
+        const enc = report.framesEncoded ? ((report.totalEncodeTime / report.framesEncoded) * 1000).toFixed(1) + "ms" : "N/A";
+        dump.push(`[Video OUT] ${report.frameWidth || 0}x${report.frameHeight || 0} @ ${report.framesPerSecond || 0}fps | Enc=${enc} | Limiter=${report.qualityLimitationReason || "none"}`);
       }
     });
     return dump;
   }
 
   async setRoomData(field, data) {
-    const url = `${this.db.url}/rooms/${this.roomId}/${field}.json`;
-    await fetch(url, {
+    const res = await fetch(`${this.db.url}/rooms/${this.roomId}/${field}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
+    if (!res.ok) throw new Error(`Firebase PUT HTTP ${res.status}`);
   }
 
   async pushIceCandidate(folder, candidate) {
-    const url = `${this.db.url}/rooms/${this.roomId}/${folder}.json`;
-    await fetch(url, {
+    await fetch(`${this.db.url}/rooms/${this.roomId}/${folder}.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(candidate)
-    });
+    }).catch(() => {});
   }
 
   listenOffer() {
@@ -359,9 +346,11 @@ export class WebRTCSignaler {
           const answer = await this.pc.createAnswer();
           await this.pc.setLocalDescription(answer);
           await this.setRoomData("answer", { sdp: answer.sdp, type: answer.type });
-          this.log("NET", "Host Offer onaylandı, bağlantı kuruluyor...", "ok");
+          this.log("NET", "✓ Host Offer onaylandı!", "ok");
         }
-      } catch (e) {}
+      } catch (e) {
+        this.log("ERR", `Offer dinleme hatası: ${e.message}`, "err");
+      }
     }, 350);
   }
 
@@ -373,9 +362,11 @@ export class WebRTCSignaler {
         if (answer && !this.pc.currentRemoteDescription) {
           clearInterval(pollId);
           await this.pc.setRemoteDescription(new RTCSessionDescription(answer));
-          this.log("NET", "Misafir Answer alındı, bağlantı kuruluyor...", "ok");
+          this.log("NET", "✓ Misafir Answer alındı!", "ok");
         }
-      } catch (e) {}
+      } catch (e) {
+        this.log("ERR", `Answer dinleme hatası: ${e.message}`, "err");
+      }
     }, 350);
   }
 

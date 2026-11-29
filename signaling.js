@@ -11,7 +11,7 @@ export class WebRTCSignaler {
         { urls: "stun:stun2.l.google.com:19302" }
       ]
     };
-    
+
     this.pc = new RTCPeerConnection(this.rtcConfig);
     this.dataChannel = null;
     this.onStateChange = null;
@@ -58,7 +58,7 @@ export class WebRTCSignaler {
           this.log("NET", "🎥 Misafirden stream onayı alındı, video akışı bağlandı!", "ok");
           await this.pc.setRemoteDescription(new RTCSessionDescription(answer));
         }
-      } catch (e) {}
+      } catch (e) { }
     }, 1000);
   }
 
@@ -77,9 +77,20 @@ export class WebRTCSignaler {
       }
     };
 
-    // Misafir (Peer) Host'un video/ses akışını yakalar
+    // Misafir (Peer) Host'un video/ses akışını yakalar (Sıfır Gecikme / Zero Latency Modu)
     this.pc.ontrack = (event) => {
       this.log("NET", `🎥 Host'tan Canlı Video/Ses Akışı Alındı! (${event.track.kind})`, "ok");
+      
+      // ESPOR OPTİMİZASYONU: Tarayıcının video buffer'ını (bekletme süresini) 0 ms'ye çek
+      if (event.receiver) {
+        if ("playoutDelayHint" in event.receiver) {
+          event.receiver.playoutDelayHint = 0; // 0 saniye gecikme hedefi
+        }
+        if ("jitterBufferTarget" in event.receiver) {
+          event.receiver.jitterBufferTarget = 0;
+        }
+      }
+
       if (this.onRemoteStream && event.streams[0]) {
         this.onRemoteStream(event.streams[0]);
       }
@@ -144,14 +155,14 @@ export class WebRTCSignaler {
           await this.setRoomData("streamAnswer", { sdp: answer.sdp, type: answer.type });
           this.log("NET", "🎥 Canlı Video Stream Answer gönderildi!", "ok");
         }
-      } catch (e) {}
+      } catch (e) { }
     }, 1000);
   }
 
   setupDataChannel() {
     if (!this.dataChannel) return;
     this.dataChannel.binaryType = "arraybuffer";
-    
+
     this.dataChannel.onopen = () => {
       this.log("NET", "✓ DATA CHANNEL AÇILDI! P2P tuş senkronizasyonu devrede.", "ok");
       if (this.onConnected) this.onConnected();

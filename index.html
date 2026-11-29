@@ -272,10 +272,14 @@
       </div>
 
       <div id="game-container">
-        <div class="placeholder-msg">
-          <p style="font-weight: 600; color: #f8fafc; font-size: 1.05rem;">PSP PES Emülatör Ekranı</p>
+        <!-- Misafir için Canlı Video Akışı (Stream) -->
+        <video id="remote-stream-video" autoplay playsinline style="display: none; width: 100%; height: 100%; object-fit: contain; background: #000;"></video>
+        
+        <div id="game-placeholder" class="placeholder-msg">
+          <p style="font-weight: 600; color: #f8fafc; font-size: 1.05rem;">PSP PES Emülatör & Stream Ekranı</p>
           <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8;">
-            Dosyanızı seçip odaya bağlanın. "SYS DUMP", "NET DUMP" ve "PAD DUMP" butonlarıyla tüm anlık durum dökümlerini görebilirsiniz.
+            <strong>Host isen:</strong> ISO'nu seç, Oda Aç ve Emülatörü Başlat.<br>
+            <strong>Misafir isen:</strong> Hiçbir dosya seçme! Sadece Key'i gir ve Odaya Katıl; oyun ekranı canlı yayın olarak açılacak!
           </p>
         </div>
       </div>
@@ -407,18 +411,31 @@
       btnCreate.disabled = true;
       btnJoin.disabled = true;
       connectionTag.textContent = `Misafir (Key: ${roomKey}) - Bağlanılıyor...`;
-      log("NET", `[${roomKey}] anahtarlı odaya bağlanılıyor. Host ile el sıkışılıyor...`);
+      log("NET", `[${roomKey}] anahtarlı odaya bağlanılıyor. Host'un canlı ekran yayını bekleniyor...`);
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomKey, false);
       signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
+      
+      // Canlı Video/Audio Akışı Alındığında Ekranı Aç
+      signaler.onRemoteStream = (stream) => {
+        const video = document.getElementById("remote-stream-video");
+        const placeholder = document.getElementById("game-placeholder");
+        if (placeholder) placeholder.style.display = "none";
+        video.style.display = "block";
+        video.srcObject = stream;
+        video.play().catch(e => console.log("Video autoplay:", e));
+        log("SYS", "🎥 Host'un oyun ekranı canlı yayına başladı! Klavyenizle oynayabilirsiniz.", "ok");
+        setupGamepadInputSync(); // Misafirin tuşlarını Host'a göndermeye başla
+      };
+
       signaler.onConnected = () => {
         connectionTag.textContent = `Bağlandı! (Key: ${roomKey})`;
         connectionTag.style.background = "#15803d";
         roomInfoBadge.style.display = "block";
         roomInfoBadge.style.background = "rgba(34, 197, 94, 0.2)";
         roomInfoBadge.style.color = "#86efac";
-        roomInfoBadge.innerHTML = `⚽ <strong>Host'a Başarıyla Bağlandın!</strong> Oyun hazır.`;
-        log("NET", "✓ P2P WebRTC Bağlantısı Kuruldu! Host ile eşleşildi.", "ok");
+        roomInfoBadge.innerHTML = `⚽ <strong>Host'a Başarıyla Bağlandın!</strong> Canlı yayın ekranı açılıyor.`;
+        log("NET", "✓ P2P WebRTC Bağlantısı Kuruldu! Canlı video akışı devrede.", "ok");
         startPingMonitor();
       };
       signaler.onRemoteInput = handleRemoteInput;
@@ -679,6 +696,20 @@
       window.EJS_onGameStart = () => {
         log("SYS", "Oyun başladı! PPSSPP Wasm render devrede.", "ok");
         hudFps.textContent = "60";
+
+        // HOST İÇİN CANLI YAYIN BAŞLAT (Capture Canvas 60 FPS)
+        setTimeout(() => {
+          const canvas = document.querySelector("#emulatorjs-view canvas");
+          if (canvas && signaler && isHost) {
+            try {
+              const stream = canvas.captureStream ? canvas.captureStream(60) : canvas.mozCaptureStream(60);
+              signaler.attachStream(stream);
+              log("NET", "🎥 Host oyun ekranı (60 FPS) WebRTC canlı yayınına bağlandı!", "ok");
+            } catch (err) {
+              log("NET", `Canvas capture uyarısı: ${err.message}`, "err");
+            }
+          }
+        }, 1500);
       };
 
       const script = document.createElement("script");

@@ -798,7 +798,8 @@
       }, 16);
     }
 
-    // Karşı taraftan gelen tuş basım ve ping verisi
+    // Karşı taraftan (Player 2) gelen tuş basım ve ping verisi
+    let lastRemoteBitmask = 0;
     function handleRemoteInput(arrayBuffer) {
       const u8 = new Uint8Array(arrayBuffer);
       if (u8.length === 9 && u8[0] === 0xFF) {
@@ -811,6 +812,39 @@
       const view = new Uint16Array(arrayBuffer);
       const remoteMask = view[0];
       hudInput.textContent = `0x${remoteMask.toString(16).padStart(4, "0").toUpperCase()}`;
+
+      // HOST TARAFINDA 2. OYUNCUNUN (PLAYER 2) TUŞLARINI EMÜLATÖRE SİMÜLE ET
+      if (isHost && window.EJS_emulator && window.EJS_emulator.gameManager) {
+        const gm = window.EJS_emulator.gameManager;
+        const diff = remoteMask ^ lastRemoteBitmask;
+        lastRemoteBitmask = remoteMask;
+
+        // Bitmask haritası: 0:Cross, 1:Circle, 2:Square, 3:Triangle, 4:L1, 5:R1, 6:Select, 7:Start, 8:Up, 9:Down, 10:Left, 11:Right
+        const p2Mapping = [
+          { bit: 0, btn: 0 },  // Cross / Pas
+          { bit: 1, btn: 8 },  // Circle / Orta
+          { bit: 2, btn: 1 },  // Square / Şut
+          { bit: 3, btn: 9 },  // Triangle / Ara Pas
+          { bit: 4, btn: 4 },  // L1
+          { bit: 5, btn: 5 },  // R1
+          { bit: 6, btn: 2 },  // Select
+          { bit: 7, btn: 3 },  // Start
+          { bit: 8, btn: 12 }, // Up
+          { bit: 9, btn: 13 }, // Down
+          { bit: 10, btn: 14 },// Left
+          { bit: 11, btn: 15 } // Right
+        ];
+
+        p2Mapping.forEach(m => {
+          if (diff & (1 << m.bit)) {
+            const isPressed = (remoteMask & (1 << m.bit)) ? 1 : 0;
+            // simulateInput(playerIndex=1, buttonId, isPressed)
+            try {
+              gm.simulateInput(1, m.btn, isPressed);
+            } catch (e) {}
+          }
+        });
+      }
     }
   </script>
 </body>

@@ -91,8 +91,9 @@ export class WebRTCSignaler {
         }
       }
 
-      if (this.onRemoteStream && event.streams[0]) {
-        this.onRemoteStream(event.streams[0]);
+      const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+      if (this.onRemoteStream) {
+        this.onRemoteStream(stream);
       }
     };
 

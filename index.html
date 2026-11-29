@@ -545,8 +545,13 @@
         if (placeholder) placeholder.style.display = "none";
         video.style.display = "block";
         video.srcObject = stream;
-        video.play().catch(e => console.log("Video autoplay:", e));
-        log("SYS", "🎥 Host'un oyun ekranı canlı yayına başladı! Klavyenizle oynayabilirsiniz.", "ok");
+        video.muted = true; // Tarayıcının autoplay politikasına takılmaması için
+        video.play().then(() => {
+          log("SYS", "🎥 Canlı video başarıyla oynatılıyor!", "ok");
+        }).catch(e => {
+          log("SYS", `Video play uyarısı: ${e.message}. Ekrana tıklayarak başlatabilirsiniz.`, "err");
+        });
+        log("SYS", "🎥 Host'un oyun ekranı canlı yayına bağlandı! Tuşlarınız aktif.", "ok");
         setupGamepadInputSync(); // Misafirin tuşlarını Host'a göndermeye başla
       };
 

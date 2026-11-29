@@ -1,7 +1,5 @@
 @echo off
-title PES 2013 ViGEmBus 2. Kol Koprusu
-echo Gerekli kutuphaneler kontrol ediliyor...
+title PES 2013 Ultra-Low-Latency ViGEmBus Koprusu v3
 py -3 -m pip install --quiet websockets vgamepad
-echo.
 py -3 bridge.py
 pause

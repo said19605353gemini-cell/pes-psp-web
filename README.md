@@ -1,23 +1,14 @@
-# PES 2013 WebRTC PS Kafe (Canlı Yayın + Sanal 2. Kol)
+# PES 2013 WebRTC PS Kafe (v3 - Canlı Görüntü Kalitesi + Ultra Düşük Gecikme)
 
-Bilgisayarında kurulu olan **PES 2013 PC** sürümünü GitHub Pages + WebRTC üzerinden 60 FPS yayınlayarak arkadaşının sadece tarayıcıdan bağlanıp **2. Kol** olarak 1v1 maç yapmasını sağlar.
+## v3 Yenilikleri
+- **Canlı Görüntü Kalitesi Kontrolü (Yayın Kesilmez):**
+  - 4 hazır profil: Zayıf Ağ (480p 30), Espor (720p 60), Net HD (720p 8M), Full HD (1080p 60).
+  - Manuel ayarlar: Çözünürlük (360p / 480p / 540p / 720p / 1080p), FPS (30 / 45 / 60), Bitrate (1.5 – 18 Mbps), Öncelik Modu (Hız / Dengeli / Netlik).
+  - Misafir de kendi ekranından kalite seçip Host'a canlı uygulatabilir.
+  - Misafir ekranında **Keskinlik Filtresi (Sharp Mode)** butonu.
+- **Tek PC Test Koruması:** Misafir tarafında "Sadece Klavye" seçeneği ile aynı PC'de test ederken sanal Xbox kolu döngüsü engellenir.
 
-## Dosya Yapısı
-- **GitHub Pages'e yüklenecekler:** `index.html`, `signaling.js`
-- **Sadece Host PC'de çalıştırılacaklar:** `bridge.py`, `baslat_kopru.bat`, `requirements.txt`
-- **Firebase kuralları (opsiyonel):** `firebase.json`, `database.rules.json`
-
-## Kurulum ve Çalıştırma (Host PC)
-1. **ViGEmBus** sürücüsünün kurulu olduğundan emin olun.
-2. `baslat_kopru.bat` dosyasına çift tıklayın (Python `websockets` ve `vgamepad` kütüphanelerini otomatik kurup sanal Xbox 360 kolunu başlatır).
-3. `Win + R` -> `joy.cpl` yazıp **Controller (XBOX 360 For Windows)** göründüğünü doğrulayın.
-4. PES 2013 klasöründeki `settings.exe` uygulamasını açın:
-   - **Display:** `Windowed` (Pencere modu) seçin.
-   - **Controller -> Controller 2:** `Controller (XBOX 360 For Windows)` seçin ve kaydedin.
-5. `index.html` ve `signaling.js` dosyalarını GitHub Pages reponuza yükleyin.
-
-## Maç Başlatma
-1. **Host:** Siteyi aç -> `1. ODA AÇ` -> Üretilen 4 haneli Key'i arkadaşına gönder.
-2. **Misafir:** Aynı linki aç -> Key'i yaz -> `2. KATIL` butonuna bas.
-3. **Host:** `PES 2013 Ekranını Paylaş (60 FPS)` butonuna basıp açılan pencereden PES 2013'ü seç.
-4. **Misafir:** Görüntü gelince `Sesi Aç` / `Tam Ekran` butonlarını kullanıp klavye veya kendi gamepad'iyle 2. oyuncu olarak oynayabilir.
+## Kurulum
+1. `index.html` ve `signaling.js` dosyalarını GitHub Pages reponuza yükleyin.
+2. Host PC'de `baslat_kopru.bat` dosyasını çalıştırın.
+3. PES 2013 `settings.exe` -> `Windowed` + `Controller 2 = Controller (XBOX 360 For Windows)` ayarlayın.

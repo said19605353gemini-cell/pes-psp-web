@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PES 2013 WebRTC PS Kafe - Canlı Yayın + Sanal 2. Kol</title>
+  <title>PES 2013 WebRTC PS Kafe v3 - Canlı Kalite & Ultra Düşük Gecikme</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -14,42 +14,47 @@
       --text-muted: #94a3b8;
       --success: #22c55e;
       --danger: #ef4444;
-      --warning: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
-    header { background: #070a12; padding: 0.8rem 1.5rem; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
-    header .status-tag { font-size: 0.8rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: #334155; }
+    header { background: #070a12; padding: 0.7rem 1.4rem; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.08rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+    header .status-tag { font-size: 0.76rem; padding: 0.24rem 0.7rem; border-radius: 999px; background: #334155; }
 
-    .main-container { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 1rem; padding: 1rem; }
+    .main-container { flex: 1; display: grid; grid-template-columns: 405px 1fr; gap: 0.9rem; padding: 0.9rem; }
 
-    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; border: 1px solid #1e293b; }
-    .card-section { display: flex; flex-direction: column; gap: 0.35rem; }
-    .card-section label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; border: 1px solid #1e293b; overflow-y: auto; max-height: calc(100vh - 70px); }
+    .card-section { display: flex; flex-direction: column; gap: 0.3rem; }
+    .card-section label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
-    input[type="text"] {
+    input[type="text"], select {
       width: 100%; background: #090d16; border: 1px solid #334155; color: var(--text);
-      padding: 0.55rem 0.75rem; border-radius: 6px; font-size: 0.85rem;
+      padding: 0.46rem 0.65rem; border-radius: 6px; font-size: 0.82rem;
     }
 
     button {
-      flex: 1; background: var(--accent); color: #000; border: none; padding: 0.65rem 0.8rem;
-      border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+      flex: 1; background: var(--accent); color: #000; border: none; padding: 0.58rem 0.75rem;
+      border-radius: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
     }
     button:hover:not(:disabled) { background: var(--accent-hover); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.btn-secondary { background: #1e293b; color: #fff; border: 1px solid #334155; }
-    button.btn-sm { padding: 0.25rem 0.5rem; font-size: 0.72rem; flex: initial; }
+    button.btn-sm { padding: 0.24rem 0.48rem; font-size: 0.71rem; flex: initial; }
+    button.preset-btn { padding: 0.35rem 0.4rem; font-size: 0.72rem; background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+    button.preset-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
 
-    .log-container { flex: 1; display: flex; flex-direction: column; background: #06090e; border-radius: 8px; border: 1px solid #1e293b; overflow: hidden; min-height: 220px; }
+    .quality-box { background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    .log-container { flex: 1; display: flex; flex-direction: column; background: #06090e; border-radius: 8px; border: 1px solid #1e293b; overflow: hidden; min-height: 150px; }
     .log-tabs { display: flex; background: #0c121d; border-bottom: 1px solid #1e293b; overflow-x: auto; }
-    .log-tab { padding: 0.4rem 0.6rem; font-size: 0.72rem; font-weight: 600; cursor: pointer; color: #94a3b8; border-right: 1px solid #1e293b; user-select: none; white-space: nowrap; }
+    .log-tab { padding: 0.35rem 0.5rem; font-size: 0.7rem; font-weight: 600; cursor: pointer; color: #94a3b8; border-right: 1px solid #1e293b; user-select: none; }
     .log-tab.active { color: var(--accent); background: #06090e; border-bottom: 2px solid var(--accent); }
-    .log-actions { margin-left: auto; display: flex; align-items: center; padding-right: 0.4rem; gap: 0.3rem; }
-    .log-box { flex: 1; padding: 0.6rem; font-family: "Consolas", "Fira Code", monospace; font-size: 0.73rem; line-height: 1.45; overflow-y: auto; white-space: pre-wrap; word-break: break-all; max-height: 240px; }
+    .log-actions { margin-left: auto; display: flex; align-items: center; padding-right: 0.35rem; gap: 0.25rem; }
+    .log-box { flex: 1; padding: 0.5rem; font-family: "Consolas", "Fira Code", monospace; font-size: 0.71rem; line-height: 1.4; overflow-y: auto; white-space: pre-wrap; word-break: break-all; max-height: 170px; }
     .log-item-sys { color: #38bdf8; }
     .log-item-net { color: #a78bfa; }
     .log-item-dump { color: #facc15; }
@@ -57,28 +62,27 @@
     .log-item-ok { color: #4ade80; }
     .log-item-pad { color: #fb923c; }
 
-    .game-area { background: #000; border-radius: 12px; position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #1e293b; min-height: 500px; }
+    .game-area { background: #000; border-radius: 12px; position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #1e293b; min-height: 520px; }
     .game-hud-bar {
       position: absolute; top: 10px; right: 10px; z-index: 100;
-      background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(8px);
-      padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3);
-      font-family: monospace; font-size: 0.75rem; display: flex; gap: 1rem; align-items: center;
+      background: rgba(11, 15, 25, 0.88);
+      padding: 0.36rem 0.75rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3);
+      font-family: monospace; font-size: 0.73rem; display: flex; gap: 0.85rem; align-items: center;
     }
-    .stream-controls {
-      position: absolute; bottom: 12px; right: 12px; z-index: 100;
-      display: none; gap: 0.5rem;
-    }
+    .stream-controls { position: absolute; bottom: 12px; right: 12px; z-index: 100; display: none; gap: 0.45rem; align-items: center; }
     #game-container { width: 100%; height: 100%; flex: 1; display: flex; justify-content: center; align-items: center; }
     video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    video.sharp-mode { image-rendering: crisp-edges; filter: contrast(1.04) saturate(1.05); }
     .placeholder-msg { color: var(--text-muted); text-align: center; max-width: 500px; line-height: 1.65; padding: 1rem; }
-    .info-badge { font-size: 0.74rem; padding: 0.45rem; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); color: #bae6fd; }
-    .key-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.3rem; font-size: 0.72rem; color: #cbd5e1; background: #090d16; padding: 0.5rem; border-radius: 6px; border: 1px solid #1e293b; }
+    .info-badge { font-size: 0.72rem; padding: 0.42rem; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .key-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem; font-size: 0.7rem; color: #cbd5e1; background: #090d16; padding: 0.45rem; border-radius: 6px; border: 1px solid #1e293b; }
+    .checkbox-row { display: flex; align-items: center; gap: 0.45rem; font-size: 0.74rem; color: #cbd5e1; cursor: pointer; user-select: none; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>⚽ PES 2013 WebRTC PS Kafe</h1>
+    <h1>⚽ PES 2013 WebRTC PS Kafe v3</h1>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
       <span id="bridge-status" class="status-tag" style="background: #1e293b;">ViGEmBus Köprü: Kapalı</span>
       <span id="connection-tag" class="status-tag">P2P: Beklemede</span>
@@ -88,7 +92,7 @@
   <div class="main-container">
     <div class="sidebar">
 
-      <!-- 1. Firebase Sinyal URL -->
+      <!-- 1. Firebase -->
       <div class="card-section">
         <label>1. Firebase Sinyal URL'si</label>
         <input type="text" id="firebase-url" value="https://haxturko53-default-rtdb.firebaseio.com" />
@@ -97,46 +101,94 @@
       <!-- 2. Oda Yönetimi -->
       <div class="card-section">
         <label>2. Oda Yönetimi (Host / Misafir)</label>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.4rem;">
-          <button id="btn-create-room" style="background: #38bdf8; color: #000; font-weight: 700; padding: 0.7rem;">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.3rem;">
+          <button id="btn-create-room" style="background: #38bdf8; color: #000; font-weight: 700; padding: 0.65rem;">
             🏠 1. ODA AÇ (Host - PC)
           </button>
         </div>
 
-        <div style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.4rem;">
-          <div style="font-size: 0.74rem; color: #94a3b8;">Misafir isen arkadaşının Key'ini gir:</div>
+        <div style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.48rem; display: flex; flex-direction: column; gap: 0.32rem;">
+          <div style="font-size: 0.72rem; color: #94a3b8;">Misafir isen arkadaşının Key'ini gir:</div>
           <div style="display: flex; gap: 0.4rem;">
-            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)" style="font-size: 1rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
+            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)" style="font-size: 0.98rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
             <button id="btn-join-room" class="btn-secondary" style="font-weight: 700; white-space: nowrap;">
               🔗 2. KATIL
             </button>
           </div>
         </div>
 
-        <div id="room-key-display" style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.55rem; margin-top: 0.35rem; text-align: center;">
-          <div style="font-size: 0.74rem; color: #bae6fd;">Oda Key'in (Arkadaşına Gönder):</div>
-          <div id="generated-key-text" style="font-size: 1.55rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.15rem 0;">----</div>
+        <div id="room-key-display" style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.48rem; margin-top: 0.25rem; text-align: center;">
+          <div style="font-size: 0.72rem; color: #bae6fd;">Oda Key'in (Arkadaşına Gönder):</div>
+          <div id="generated-key-text" style="font-size: 1.45rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.1rem 0;">----</div>
           <button id="btn-copy-key" class="btn-sm" style="background: #38bdf8; color: #000; font-weight: 700; width: 100%;">
             📋 Key'i Kopyala
           </button>
         </div>
 
-        <div id="room-info-badge" class="info-badge" style="display: none; margin-top: 0.35rem;"></div>
+        <div id="room-info-badge" class="info-badge" style="display: none; margin-top: 0.25rem;"></div>
       </div>
 
-      <!-- 3. Misafir Klavye Tuş Rehberi -->
+      <!-- 3. Görüntü Kalitesi Seçenekleri (Canlı Değiştirilebilir) -->
       <div class="card-section">
-        <label>Misafir Klavye Kontrolleri (veya Gamepad Tak)</label>
+        <label>3. Görüntü Kalitesi (Maç Sırasında Canlı Değişir)</label>
+        <div class="quality-box">
+          <div class="preset-grid">
+            <button class="preset-btn" data-preset="low">📶 Zayıf Ağ (480p 30)</button>
+            <button class="preset-btn active" data-preset="esport">⚡ Espor (720p 60)</button>
+            <button class="preset-btn" data-preset="hd">⚖️ Net HD (720p 10M)</button>
+            <button class="preset-btn" data-preset="ultra">💎 Full HD (1080p 60)</button>
+          </div>
+
+          <div class="row-2">
+            <select id="q-res" title="Çözünürlük">
+              <option value="640x360">360p (Ultra Hızlı)</option>
+              <option value="854x480">480p (Düşük Ağ)</option>
+              <option value="960x540">540p (Hızlı)</option>
+              <option value="1280x720" selected>720p (HD Önerilen)</option>
+              <option value="1920x1080">1080p (Full HD)</option>
+            </select>
+            <select id="q-fps" title="Kare Hızı (FPS)">
+              <option value="30">30 FPS</option>
+              <option value="45">45 FPS</option>
+              <option value="60" selected>60 FPS (Akıcı)</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <select id="q-bitrate" title="Bitrate (Görüntü Netliği)">
+              <option value="1500">1.5 Mbps (Ekonomik)</option>
+              <option value="3000">3 Mbps (Düşük Ping)</option>
+              <option value="5000" selected>5 Mbps (Espor)</option>
+              <option value="8000">8 Mbps (Net HD)</option>
+              <option value="12000">12 Mbps (Yüksek)</option>
+              <option value="18000">18 Mbps (Fiber/LAN)</option>
+            </select>
+            <select id="q-priority" title="Gecikme / Netlik Önceliği">
+              <option value="maintain-framerate" selected>⚡ Hız / FPS Önceliği</option>
+              <option value="balanced">⚖️ Dengeli</option>
+              <option value="maintain-resolution">💎 Netlik Önceliği</option>
+            </select>
+          </div>
+
+          <button id="btn-apply-quality" class="btn-secondary btn-sm" style="width: 100%; padding: 0.42rem;">
+            🎛️ Kaliteyi Canlı Uygula (Yayın Kesilmez)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Misafir Kontrolleri & Tek PC Test Koruması -->
+      <div class="card-section">
+        <label>4. Misafir Kontrolleri (250Hz Kol + 0ms Klavye)</label>
         <div class="key-grid">
           <span><strong>Ok Tuşları:</strong> Yön</span>
-          <span><strong>X:</strong> Pas (A / Cross)</span>
-          <span><strong>Z:</strong> Şut (X / Square)</span>
-          <span><strong>C:</strong> Orta (B / Circle)</span>
-          <span><strong>A:</strong> Ara Pas (Y / Triangle)</span>
-          <span><strong>Q / E:</strong> L1 / R1 (Koşma)</span>
-          <span><strong>Enter:</strong> Start</span>
-          <span><strong>Space:</strong> Select</span>
+          <span><strong>X / Z:</strong> Pas / Şut</span>
+          <span><strong>C / A:</strong> Orta / Ara Pas</span>
+          <span><strong>Q / E:</strong> L1 / R1</span>
         </div>
+        <label class="checkbox-row" style="margin-top: 0.25rem;">
+          <input type="checkbox" id="chk-ignore-gamepad" />
+          <span>Sadece Klavye (Aynı PC testinde sanal kol döngüsünü engelle)</span>
+        </label>
       </div>
 
       <!-- Log Paneli -->
@@ -147,43 +199,40 @@
           <div class="log-tab" data-tab="net">NET</div>
           <div class="log-tab" data-tab="pad">PAD</div>
           <div class="log-actions">
-            <button id="btn-dump-net" class="btn-secondary btn-sm">NET</button>
-            <button id="btn-dump-pad" class="btn-secondary btn-sm">PAD</button>
+            <button id="btn-dump-net" class="btn-secondary btn-sm">STATS</button>
             <button id="btn-clear-log" class="btn-secondary btn-sm">SİL</button>
           </div>
         </div>
         <div id="log-output" class="log-box"></div>
       </div>
 
-      <!-- Host Yayın Başlatma Butonu -->
-      <button id="btn-share-screen" style="background: var(--success); color: #fff; font-size: 0.95rem; font-weight: 700;" disabled>
-        📺 PES 2013 Ekranını Paylaş (60 FPS)
+      <button id="btn-share-screen" style="background: var(--success); color: #fff; font-size: 0.92rem; font-weight: 700;" disabled>
+        📺 PES 2013 Ekranını Paylaş
       </button>
     </div>
 
     <!-- Canlı Yayın Ekranı -->
     <div class="game-area" id="game-area">
       <div class="game-hud-bar">
+        <span>KALİTE: <strong id="hud-res" style="color: #e2e8f0;">--</strong></span>
+        <span>FPS: <strong id="hud-fps" style="color: #4ade80;">--</strong></span>
         <span>PING: <strong id="hud-ping" style="color: #38bdf8;">-- ms</strong></span>
-        <span>P2 INPUT: <strong id="hud-input" style="color: #facc15;">0x0000</strong></span>
+        <span>P2 IN: <strong id="hud-input" style="color: #facc15;">0x0000</strong></span>
       </div>
 
       <div class="stream-controls" id="stream-controls">
+        <button id="btn-sharp" class="btn-secondary btn-sm">✨ Keskinlik: Kapalı</button>
         <button id="btn-unmute" class="btn-secondary btn-sm">🔊 Sesi Aç</button>
         <button id="btn-fullscreen" class="btn-secondary btn-sm">⛶ Tam Ekran</button>
       </div>
 
       <div id="game-container">
-        <video id="remote-stream-video" autoplay playsinline muted style="display: none;"></video>
+        <video id="remote-stream-video" autoplay playsinline muted disablepictureinpicture style="display: none;"></video>
         <div id="game-placeholder" class="placeholder-msg">
-          <p style="font-weight: 700; color: #f8fafc; font-size: 1.1rem;">PES 2013 WebRTC PS Kafe</p>
-          <p style="margin-top: 0.6rem; font-size: 0.85rem; color: #94a3b8;">
-            <strong>Host (Oyun Kurulu PC):</strong><br>
-            1) Bilgisayarda <code>baslat_kopru.bat</code> (ViGEmBus köprüsü) ve PES 2013'ü (Pencere Modu) aç.<br>
-            2) <strong>1. ODA AÇ</strong> de, kodu arkadaşına ver.<br>
-            3) Bağlanınca <strong>PES 2013 Ekranını Paylaş</strong> butonuna bas.<br><br>
-            <strong>Misafir (2. Oyuncu):</strong><br>
-            Sadece Key'i girip <strong>2. KATIL</strong> de. Ekran gelince klavye veya kendi kolunla doğrudan 2. oyuncu olarak oyna!
+          <p style="font-weight: 700; color: #f8fafc; font-size: 1.08rem;">PES 2013 WebRTC PS Kafe v3</p>
+          <p style="margin-top: 0.55rem; font-size: 0.84rem; color: #94a3b8;">
+            Sol panelden <strong>Görüntü Kalitesi</strong> (360p–1080p, 30–60 FPS, 1.5–18 Mbps) seçebilir, maç sırasında yayını kapatmadan canlı değiştirebilirsiniz.<br><br>
+            Misafir de kendi ekranından kalite seçip <strong>Kaliteyi Canlı Uygula</strong> dediğinde Host'un yayını otomatik güncellenir.
           </p>
         </div>
       </div>
@@ -201,7 +250,21 @@
     let activeFilter = "all";
     const logBuffer = [];
 
+    const PRESETS = {
+      low:    { res: "854x480",   fps: "30", bitrate: "2000",  priority: "maintain-framerate" },
+      esport: { res: "1280x720",  fps: "60", bitrate: "5000",  priority: "maintain-framerate" },
+      hd:     { res: "1280x720",  fps: "60", bitrate: "8000",  priority: "balanced" },
+      ultra:  { res: "1920x1080", fps: "60", bitrate: "18000", priority: "maintain-resolution" }
+    };
+
     const firebaseUrlInput = document.getElementById("firebase-url");
+    const qRes = document.getElementById("q-res");
+    const qFps = document.getElementById("q-fps");
+    const qBitrate = document.getElementById("q-bitrate");
+    const qPriority = document.getElementById("q-priority");
+    const btnApplyQuality = document.getElementById("btn-apply-quality");
+    const chkIgnoreGamepad = document.getElementById("chk-ignore-gamepad");
+
     const roomIdInput = document.getElementById("room-id");
     const btnCreate = document.getElementById("btn-create-room");
     const btnJoin = document.getElementById("btn-join-room");
@@ -213,11 +276,14 @@
     const logOutput = document.getElementById("log-output");
     const connectionTag = document.getElementById("connection-tag");
     const bridgeStatus = document.getElementById("bridge-status");
+    const hudRes = document.getElementById("hud-res");
+    const hudFps = document.getElementById("hud-fps");
     const hudPing = document.getElementById("hud-ping");
     const hudInput = document.getElementById("hud-input");
     const remoteVideo = document.getElementById("remote-stream-video");
     const placeholder = document.getElementById("game-placeholder");
     const streamControls = document.getElementById("stream-controls");
+    const btnSharp = document.getElementById("btn-sharp");
     const btnUnmute = document.getElementById("btn-unmute");
     const btnFullscreen = document.getElementById("btn-fullscreen");
 
@@ -226,6 +292,58 @@
     firebaseUrlInput.addEventListener("change", () => {
       localStorage.setItem("pes_firebase_url", firebaseUrlInput.value.trim());
     });
+
+    function getCurrentQualityOpts() {
+      const [width, height] = qRes.value.split("x").map(Number);
+      const fps = Number(qFps.value);
+      const bitrateKbps = Number(qBitrate.value);
+      const degradation = qPriority.value;
+      const contentHint = degradation === "maintain-resolution" ? "detail" : "motion";
+      return { width, height, fps, bitrateKbps, degradation, contentHint };
+    }
+
+    function setQualityUI(opts) {
+      const resStr = `${opts.width}x${opts.height}`;
+      if ([...qRes.options].some(o => o.value === resStr)) qRes.value = resStr;
+      if ([...qFps.options].some(o => o.value === String(opts.fps))) qFps.value = String(opts.fps);
+      if ([...qBitrate.options].some(o => o.value === String(opts.bitrateKbps))) qBitrate.value = String(opts.bitrateKbps);
+      if ([...qPriority.options].some(o => o.value === opts.degradation)) qPriority.value = opts.degradation;
+    }
+
+    // Hazır Kalite Profilleri (Preset Butonları)
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        qRes.value = p.res;
+        qFps.value = p.fps;
+        if ([...qBitrate.options].some(o => o.value === p.bitrate)) {
+          qBitrate.value = p.bitrate;
+        } else {
+          qBitrate.value = "3000";
+        }
+        qPriority.value = p.priority;
+        applyOrRequestQuality();
+      });
+    });
+
+    async function applyOrRequestQuality() {
+      const opts = getCurrentQualityOpts();
+      if (!signaler) {
+        log("SYS", `Kalite seçildi: ${opts.width}x${opts.height} @ ${opts.fps} FPS (${(opts.bitrateKbps/1000).toFixed(1)} Mbps)`);
+        return;
+      }
+      if (isHost) {
+        await signaler.applyVideoQuality(opts);
+        signaler.sendControl({ type: "QUALITY_APPLIED", opts });
+      } else {
+        signaler.sendControl({ type: "QUALITY_REQ", opts });
+        log("NET", `Host'a kalite değişikliği isteği gönderildi: ${opts.width}x${opts.height} @ ${opts.fps} FPS`, "ok");
+      }
+    }
+
+    btnApplyQuality.addEventListener("click", applyOrRequestQuality);
 
     function generateSimpleKey() {
       return String(Math.floor(1000 + Math.random() * 9000));
@@ -238,6 +356,11 @@
       });
     });
 
+    btnSharp.addEventListener("click", () => {
+      const active = remoteVideo.classList.toggle("sharp-mode");
+      btnSharp.textContent = active ? "✨ Keskinlik: Açık" : "✨ Keskinlik: Kapalı";
+    });
+
     btnUnmute.addEventListener("click", () => {
       remoteVideo.muted = !remoteVideo.muted;
       btnUnmute.textContent = remoteVideo.muted ? "🔊 Sesi Aç" : "🔇 Sesi Kapat";
@@ -245,19 +368,13 @@
 
     btnFullscreen.addEventListener("click", () => {
       const area = document.getElementById("game-area");
-      if (!document.fullscreenElement) {
-        area.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) area.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     });
 
-    // Host PC'deki Python ViGEmBus köprüsüne bağlan
     function connectLocalBridge() {
       if (!isHost) return;
-      if (localBridgeWs && (localBridgeWs.readyState === WebSocket.OPEN || localBridgeWs.readyState === WebSocket.CONNECTING)) {
-        return;
-      }
+      if (localBridgeWs && (localBridgeWs.readyState === WebSocket.OPEN || localBridgeWs.readyState === WebSocket.CONNECTING)) return;
 
       try {
         localBridgeWs = new WebSocket("ws://127.0.0.1:8765");
@@ -266,7 +383,7 @@
         localBridgeWs.onopen = () => {
           bridgeStatus.textContent = "ViGEmBus Köprü: Bağlı ✓";
           bridgeStatus.style.background = "#15803d";
-          log("PAD", "✓ Yerel ViGEmBus köprüsüne (127.0.0.1:8765) bağlandı!", "ok");
+          log("PAD", "✓ Yerel ViGEmBus köprüsüne bağlandı!", "ok");
         };
 
         localBridgeWs.onclose = () => {
@@ -274,15 +391,20 @@
           bridgeStatus.style.background = "#991b1b";
           if (isHost) {
             clearTimeout(bridgeReconnectTimer);
-            bridgeReconnectTimer = setTimeout(connectLocalBridge, 3000);
+            bridgeReconnectTimer = setTimeout(connectLocalBridge, 2000);
           }
         };
+      } catch (e) {}
+    }
 
-        localBridgeWs.onerror = () => {
-          log("PAD", "Yerel köprü bulunamadı. Host PC'de baslat_kopru.bat çalışıyor mu?", "err");
-        };
-      } catch (e) {
-        log("PAD", `Köprü hatası: ${e.message}`, "err");
+    function handleControlMessage(msg) {
+      if (msg.type === "QUALITY_REQ" && isHost && msg.opts) {
+        log("NET", `Misafir yeni kalite istedi: ${msg.opts.width}x${msg.opts.height} @ ${msg.opts.fps} FPS`, "ok");
+        setQualityUI(msg.opts);
+        signaler.applyVideoQuality(msg.opts);
+      } else if (msg.type === "QUALITY_APPLIED" && !isHost && msg.opts) {
+        setQualityUI(msg.opts);
+        log("NET", `Host kaliteyi güncelledi: ${msg.opts.width}x${msg.opts.height} @ ${msg.opts.fps} FPS`, "ok");
       }
     }
 
@@ -306,6 +428,7 @@
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomKey, true);
       signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
+      signaler.onControlMessage = handleControlMessage;
       signaler.onConnected = () => {
         connectionTag.textContent = `Bağlandı! (Key: ${roomKey})`;
         connectionTag.style.background = "#15803d";
@@ -313,8 +436,8 @@
         roomInfoBadge.style.display = "block";
         roomInfoBadge.style.background = "rgba(34, 197, 94, 0.2)";
         roomInfoBadge.style.color = "#86efac";
-        roomInfoBadge.innerHTML = `⚽ <strong>Misafir Bağlandı!</strong> Alttaki yeşil butonla PES 2013 penceresini paylaş.`;
-        startPingMonitor();
+        roomInfoBadge.innerHTML = `⚽ <strong>Misafir Bağlandı!</strong> Alttaki butonla PES 2013 penceresini paylaş.`;
+        startMonitors();
       };
       signaler.onRemoteInput = handleRemoteInput;
       await signaler.start();
@@ -336,14 +459,15 @@
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomKey, false);
       signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
+      signaler.onControlMessage = handleControlMessage;
 
       signaler.onRemoteStream = (stream) => {
         placeholder.style.display = "none";
         remoteVideo.style.display = "block";
         streamControls.style.display = "flex";
         remoteVideo.srcObject = stream;
-        remoteVideo.play().catch(e => log("SYS", `Video başlatma: ${e.message}`));
-        log("SYS", "🎥 PES 2013 canlı yayını başladı! Klavye veya Gamepad ile oynayabilirsin.", "ok");
+        remoteVideo.play().catch(() => {});
+        log("SYS", "🎥 PES 2013 canlı yayını başladı!", "ok");
         setupGuestInputSync();
       };
 
@@ -353,26 +477,29 @@
         roomInfoBadge.style.display = "block";
         roomInfoBadge.style.background = "rgba(34, 197, 94, 0.2)";
         roomInfoBadge.style.color = "#86efac";
-        roomInfoBadge.innerHTML = `⚽ <strong>Host'a Bağlandın!</strong> Host ekranı paylaştığında yayın açılacak.`;
+        roomInfoBadge.innerHTML = `⚽ <strong>Host'a Bağlandın!</strong> Yayın açıldığında hemen oynayabilirsin.`;
         setupGuestInputSync();
-        startPingMonitor();
+        startMonitors();
       };
 
       signaler.onRemoteInput = handleRemoteInput;
       await signaler.start();
     });
 
-    // Host: PES 2013 Penceresini 60 FPS + Ses olarak WebRTC'ye bağla
+    // Host: PES 2013 Penceresini Seçili Kaliteyle Paylaş
     btnShare.addEventListener("click", async () => {
       if (!isHost || !signaler) return;
       connectLocalBridge();
 
+      const opts = getCurrentQualityOpts();
+
       try {
         const stream = await navigator.mediaDevices.getDisplayMedia({
           video: {
-            frameRate: { ideal: 60, max: 60 },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
+            frameRate: { ideal: opts.fps, max: opts.fps },
+            width: { ideal: opts.width, max: opts.width },
+            height: { ideal: opts.height, max: opts.height },
+            cursor: "never"
           },
           audio: {
             echoCancellation: false,
@@ -381,15 +508,18 @@
           }
         });
 
-        // Host kendi ekranında küçük önizleme (sessiz) görsün
-        placeholder.style.display = "none";
-        remoteVideo.style.display = "block";
-        remoteVideo.muted = true;
-        remoteVideo.srcObject = stream;
-        remoteVideo.play().catch(() => {});
+        placeholder.innerHTML = `
+          <p style="font-weight:700; color:#4ade80; font-size:1.1rem;">✓ Canlı Yayın Aktif</p>
+          <p style="margin-top:0.5rem; font-size:0.84rem; color:#94a3b8;">
+            GPU yükünü azaltmak için Host önizlemesi kapalı.<br>
+            Sol panelden kaliteyi maç sırasında istediğin an değiştirebilirsin.
+          </p>
+        `;
+        placeholder.style.display = "block";
+        remoteVideo.style.display = "none";
 
-        await signaler.attachStream(stream);
-        log("NET", "🎥 PES 2013 ekranı 60 FPS olarak yayına verildi!", "ok");
+        await signaler.attachStream(stream, opts);
+        signaler.sendControl({ type: "QUALITY_APPLIED", opts });
         btnShare.textContent = "🔄 Ekran Paylaşımını Değiştir";
 
         stream.getVideoTracks()[0].onended = () => {
@@ -400,18 +530,29 @@
       }
     });
 
-    // Gerçek RTT Ping / Pong Ölçümü (0xFF = Ping, 0xFE = Pong)
-    function startPingMonitor() {
-      setInterval(() => {
+    // Gerçek RTT Ping + Canlı Çözünürlük & FPS Göstergesi
+    function startMonitors() {
+      setInterval(async () => {
         if (!signaler || !signaler.dataChannel || signaler.dataChannel.readyState !== "open") return;
         const pingBuf = new Uint8Array(9);
         pingBuf[0] = 0xFF;
         new DataView(pingBuf.buffer).setFloat64(1, performance.now(), true);
         signaler.sendInput(pingBuf.buffer);
-      }, 2000);
+
+        try {
+          const stats = await signaler.pc.getStats();
+          stats.forEach(r => {
+            if ((isHost && r.type === "outbound-rtp" && r.kind === "video") ||
+                (!isHost && r.type === "inbound-rtp" && r.kind === "video")) {
+              if (r.framesPerSecond !== undefined) hudFps.textContent = Math.round(r.framesPerSecond);
+              if (r.frameWidth && r.frameHeight) hudRes.textContent = `${r.frameWidth}x${r.frameHeight}`;
+            }
+          });
+        } catch (e) {}
+      }, 1500);
     }
 
-    // Misafir Klavye + Gamepad -> 16-bit Bitmask -> WebRTC
+    // Misafir: 0ms Klavye + 250Hz Gamepad + Sıra Numaralı (4 byte) Paket
     function setupGuestInputSync() {
       if (inputSyncStarted || isHost) return;
       inputSyncStarted = true;
@@ -419,6 +560,7 @@
       let kbMask = 0;
       let gpMask = 0;
       let lastSentMask = -1;
+      let seq = 0;
 
       const keyMap = {
         "KeyX": 0,       // A / Cross (Pas)
@@ -426,7 +568,7 @@
         "KeyZ": 2,       // X / Square (Şut)
         "KeyA": 3,       // Y / Triangle (Ara Pas)
         "KeyQ": 4,       // L1 / LB
-        "KeyE": 5,       // R1 / RB (Koşma)
+        "KeyE": 5,       // R1 / RB
         "Space": 6,      // Select / Back
         "Enter": 7,      // Start
         "ArrowUp": 8,    // Yukarı
@@ -435,18 +577,30 @@
         "ArrowRight": 11 // Sağ
       };
 
+      const pkt = new Uint16Array(2);
+
+      function sendPacket(mask) {
+        seq = (seq + 1) & 0xFFFF;
+        pkt[0] = seq;
+        pkt[1] = mask;
+        if (signaler) signaler.sendInput(pkt.buffer.slice(0));
+      }
+
       function flushMask() {
-        const combined = kbMask | gpMask;
+        const combined = kbMask | (chkIgnoreGamepad.checked ? 0 : gpMask);
         if (combined === lastSentMask) return;
         lastSentMask = combined;
         hudInput.textContent = `0x${combined.toString(16).padStart(4, "0").toUpperCase()}`;
-        if (signaler && signaler.dataChannel && signaler.dataChannel.readyState === "open") {
-          signaler.sendInput(new Uint16Array([combined]).buffer);
-        }
+        sendPacket(combined);
+        setTimeout(() => {
+          if (lastSentMask === combined) sendPacket(combined);
+        }, 12);
       }
 
+      chkIgnoreGamepad.addEventListener("change", flushMask);
+
       window.addEventListener("keydown", (e) => {
-        if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+        if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
         if (e.code in keyMap) {
           e.preventDefault();
           kbMask |= (1 << keyMap[e.code]);
@@ -466,8 +620,11 @@
         flushMask();
       });
 
-      // Gamepad 60 FPS okuma (Standart Xbox / PS kolu)
       setInterval(() => {
+        if (chkIgnoreGamepad.checked) {
+          if (gpMask !== 0) { gpMask = 0; flushMask(); }
+          return;
+        }
         const pads = navigator.getGamepads ? navigator.getGamepads() : [];
         const gp = pads[0];
         if (!gp) {
@@ -476,35 +633,39 @@
         }
 
         let mask = 0;
-        if (gp.buttons[0]?.pressed) mask |= 1 << 0;  // A
-        if (gp.buttons[1]?.pressed) mask |= 1 << 1;  // B
-        if (gp.buttons[2]?.pressed) mask |= 1 << 2;  // X
-        if (gp.buttons[3]?.pressed) mask |= 1 << 3;  // Y
-        if (gp.buttons[4]?.pressed) mask |= 1 << 4;  // LB
-        if (gp.buttons[5]?.pressed) mask |= 1 << 5;  // RB
-        if (gp.buttons[8]?.pressed) mask |= 1 << 6;  // Back
-        if (gp.buttons[9]?.pressed) mask |= 1 << 7;  // Start
+        if (gp.buttons[0]?.pressed) mask |= 1 << 0;
+        if (gp.buttons[1]?.pressed) mask |= 1 << 1;
+        if (gp.buttons[2]?.pressed) mask |= 1 << 2;
+        if (gp.buttons[3]?.pressed) mask |= 1 << 3;
+        if (gp.buttons[4]?.pressed) mask |= 1 << 4;
+        if (gp.buttons[5]?.pressed) mask |= 1 << 5;
+        if (gp.buttons[8]?.pressed) mask |= 1 << 6;
+        if (gp.buttons[9]?.pressed) mask |= 1 << 7;
 
-        // D-Pad veya Sol Analog
         const axX = gp.axes[0] || 0;
         const axY = gp.axes[1] || 0;
-        if (gp.buttons[12]?.pressed || axY < -0.45) mask |= 1 << 8;  // Up
-        if (gp.buttons[13]?.pressed || axY >  0.45) mask |= 1 << 9;  // Down
-        if (gp.buttons[14]?.pressed || axX < -0.45) mask |= 1 << 10; // Left
-        if (gp.buttons[15]?.pressed || axX >  0.45) mask |= 1 << 11; // Right
+        if (gp.buttons[12]?.pressed || axY < -0.4) mask |= 1 << 8;
+        if (gp.buttons[13]?.pressed || axY >  0.4) mask |= 1 << 9;
+        if (gp.buttons[14]?.pressed || axX < -0.4) mask |= 1 << 10;
+        if (gp.buttons[15]?.pressed || axX >  0.4) mask |= 1 << 11;
 
         gpMask = mask;
         flushMask();
-      }, 16);
+      }, 4);
 
-      log("PAD", "Misafir klavye & gamepad okuyucu aktif.", "ok");
+      log("PAD", "Misafir 250Hz Gamepad + 0ms Klavye okuyucu aktif.", "ok");
     }
 
-    // Gelen DataChannel Verisi (Ping/Pong veya P2 Input)
+    let lastSeq = -1;
+    function isNewerSeq(curr, prev) {
+      if (prev === -1) return true;
+      const diff = (curr - prev + 65536) & 0xFFFF;
+      return diff > 0 && diff < 32768;
+    }
+
     function handleRemoteInput(arrayBuffer) {
       const u8 = new Uint8Array(arrayBuffer);
 
-      // Ping geldi -> Pong olarak geri yolla
       if (u8.length === 9 && u8[0] === 0xFF) {
         const pong = new Uint8Array(u8);
         pong[0] = 0xFE;
@@ -512,7 +673,6 @@
         return;
       }
 
-      // Pong geldi -> Gerçek RTT hesapla
       if (u8.length === 9 && u8[0] === 0xFE) {
         const sentAt = new DataView(arrayBuffer).getFloat64(1, true);
         const rtt = Math.max(1, Math.round(performance.now() - sentAt));
@@ -520,18 +680,22 @@
         return;
       }
 
-      // 2 Byte Bitmask -> Host tarafında ViGEmBus köprüsüne aktar
-      if (u8.length === 2) {
-        const remoteMask = new Uint16Array(arrayBuffer)[0];
+      if (u8.length === 4) {
+        const view = new Uint16Array(arrayBuffer);
+        const seq = view[0];
+        const remoteMask = view[1];
+
+        if (!isNewerSeq(seq, lastSeq)) return;
+        lastSeq = seq;
+
         hudInput.textContent = `0x${remoteMask.toString(16).padStart(4, "0").toUpperCase()}`;
 
         if (isHost && localBridgeWs && localBridgeWs.readyState === WebSocket.OPEN) {
-          localBridgeWs.send(arrayBuffer);
+          localBridgeWs.send(new Uint16Array([remoteMask]).buffer);
         }
       }
     }
 
-    // LOG SİSTEMİ
     function log(category, msg, type = "") {
       const time = new Date().toLocaleTimeString();
       const entry = { time, category, msg, type };
@@ -574,11 +738,6 @@
       if (!signaler || !signaler.pc) return log("NET", "WebRTC henüz başlatılmadı.");
       const stats = await signaler.dumpStats();
       stats.forEach(s => log("DUMP", s));
-    });
-
-    document.getElementById("btn-dump-pad").addEventListener("click", () => {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-      log("PAD", pads.length ? `Bağlı kollar: ${pads.map(p => p.id).join(" | ")}` : "Bağlı Gamepad yok.");
     });
 
     window.addEventListener("gamepadconnected", (e) => log("PAD", `🎮 Gamepad bağlandı: ${e.gamepad.id}`, "ok"));

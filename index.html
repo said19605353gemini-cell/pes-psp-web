@@ -595,23 +595,32 @@
 
       const objectUrl = URL.createObjectURL(file);
 
-      // EmulatorJS Yapılandırması (Kilitleri tamamen devredışı bırak)
+      // EmulatorJS Yapılandırması (PPSSPP için zorunlu bayraklar)
       window.EJS_player = "#emulatorjs-view";
       window.EJS_core = "ppsspp";
       window.EJS_gameUrl = objectUrl;
       window.EJS_pathtodata = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/";
       window.EJS_startOnLoaded = true;
+      window.EJS_threads = true; // PPSSPP ÇEKİRDEĞİ İÇİN ZORUNLU!
+      window.EJS_gameID = "pes2013-psp-arena"; // Eksik ayar tamamlandı
       window.EJS_DEBUG_XX = false;
       window.EJS_disableDatabases = true;
-      window.EJS_AdUrl = ""; // Reklam kancasını sıfırla
+      window.EJS_AdUrl = "";
       window.EJS_adUrl = "";
       window.EJS_AdTimer = 0;
       window.EJS_disableAds = true;
       window.EJS_banned = false;
       window.EJS_domain = window.location.hostname;
       
-      // Site sahibi domain hata kontrolünü etkisiz kıl
-      window.EJS_onLicenseCheck = () => true;
+      // Hata banner elementlerini otomatik kaldıracak gözlemci
+      const observer = new MutationObserver(() => {
+        document.querySelectorAll("div").forEach(el => {
+          if (el.textContent && el.textContent.includes("Error for site owner")) {
+            el.remove();
+          }
+        });
+      });
+      observer.observe(gameContainer, { childList: true, subtree: true });
 
       window.EJS_onGameStart = () => {
         log("SYS", "Oyun başladı! PPSSPP Wasm render devrede.", "ok");

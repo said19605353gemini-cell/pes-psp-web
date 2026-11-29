@@ -682,6 +682,41 @@
       window.EJS_disableAds = true;
       window.EJS_banned = false;
       window.EJS_domain = window.location.hostname;
+
+      // Oyuncu 2 için Tuş Kontrol Haritasını Tanımla
+      // PPSSPP Core IDs: 0: Cross, 1: Square, 8: Circle, 9: Triangle, 4: Up, 5: Down, 6: Left, 7: Right, 10: L, 11: R, 2: Select, 3: Start
+      window.EJS_defaultControls = {
+        0: {
+          0: { value: "x", value2: "BUTTON_2" },
+          1: { value: "s", value2: "BUTTON_4" },
+          2: { value: "v", value2: "SELECT" },
+          3: { value: "enter", value2: "START" },
+          4: { value: "up arrow", value2: "DPAD_UP" },
+          5: { value: "down arrow", value2: "DPAD_DOWN" },
+          6: { value: "left arrow", value2: "DPAD_LEFT" },
+          7: { value: "right arrow", value2: "DPAD_RIGHT" },
+          8: { value: "z", value2: "BUTTON_1" },
+          9: { value: "a", value2: "BUTTON_3" },
+          10: { value: "q", value2: "LEFT_TOP_SHOULDER" },
+          11: { value: "e", value2: "RIGHT_TOP_SHOULDER" }
+        },
+        1: {
+          0: { value: "x", value2: "BUTTON_2" },
+          1: { value: "s", value2: "BUTTON_4" },
+          2: { value: "v", value2: "SELECT" },
+          3: { value: "enter", value2: "START" },
+          4: { value: "up arrow", value2: "DPAD_UP" },
+          5: { value: "down arrow", value2: "DPAD_DOWN" },
+          6: { value: "left arrow", value2: "DPAD_LEFT" },
+          7: { value: "right arrow", value2: "DPAD_RIGHT" },
+          8: { value: "z", value2: "BUTTON_1" },
+          9: { value: "a", value2: "BUTTON_3" },
+          10: { value: "q", value2: "LEFT_TOP_SHOULDER" },
+          11: { value: "e", value2: "RIGHT_TOP_SHOULDER" }
+        },
+        2: {},
+        3: {}
+      };
       
       // Hata banner elementlerini otomatik kaldıracak gözlemci
       const observer = new MutationObserver(() => {
@@ -798,7 +833,8 @@
       }, 16);
     }
 
-    // Karşı taraftan gelen tuş basım ve ping verisi
+    // Karşı taraftan (Player 2) gelen tuş basım ve ping verisi
+    let lastRemoteBitmask = 0;
     function handleRemoteInput(arrayBuffer) {
       const u8 = new Uint8Array(arrayBuffer);
       if (u8.length === 9 && u8[0] === 0xFF) {
@@ -811,6 +847,46 @@
       const view = new Uint16Array(arrayBuffer);
       const remoteMask = view[0];
       hudInput.textContent = `0x${remoteMask.toString(16).padStart(4, "0").toUpperCase()}`;
+
+      // HOST TARAFINDA 2. OYUNCUNUN (PLAYER 2) TUŞLARINI EMÜLATÖRE SİMÜLE ET
+      if (isHost && window.EJS_emulator && window.EJS_emulator.gameManager) {
+        const gm = window.EJS_emulator.gameManager;
+        const diff = remoteMask ^ lastRemoteBitmask;
+        lastRemoteBitmask = remoteMask;
+
+        // Bitmask Haritası (Misafirin bastığı tuşlar):
+        // 0: Cross(Pas), 1: Circle(Orta), 2: Square(Şut), 3: Triangle(Ara Pas)
+        // 4: L1, 5: R1, 6: Select, 7: Start
+        // 8: Up, 9: Down, 10: Left, 11: Right
+        // PPSSPP Core IDs:
+        // 0: Cross, 8: Circle, 1: Square, 9: Triangle, 10: L, 11: R, 2: Select, 3: Start, 4: Up, 5: Down, 6: Left, 7: Right
+        const p2Mapping = [
+          { bit: 0, btn: 0 },  // Cross / Pas
+          { bit: 1, btn: 8 },  // Circle / Orta
+          { bit: 2, btn: 1 },  // Square / Şut
+          { bit: 3, btn: 9 },  // Triangle / Ara Pas
+          { bit: 4, btn: 10 }, // L1
+          { bit: 5, btn: 11 }, // R1
+          { bit: 6, btn: 2 },  // Select
+          { bit: 7, btn: 3 },  // Start
+          { bit: 8, btn: 4 },  // Up
+          { bit: 9, btn: 5 },  // Down
+          { bit: 10, btn: 6 }, // Left
+          { bit: 11, btn: 7 }  // Right
+        ];
+
+        p2Mapping.forEach(m => {
+          if (diff & (1 << m.bit)) {
+            const isPressed = (remoteMask & (1 << m.bit)) ? 1 : 0;
+            try {
+              // Player index 1 = Oyuncu 2
+              gm.simulateInput(1, m.btn, isPressed);
+            } catch (e) {
+              console.warn("P2 input error:", e);
+            }
+          }
+        });
+      }
     }
   </script>
 </body>

@@ -27,12 +27,39 @@ export class WebRTCSignaler {
   }
 
   // Host emülatör canvas görüntüsünü video akışı olarak ekler
-  attachStream(stream) {
+  async attachStream(stream) {
     this.localStream = stream;
     stream.getTracks().forEach((track) => {
       this.pc.addTrack(track, stream);
       this.log("NET", `Canlı Medya Kanalı Eklendi: ${track.kind} (${track.label || "Canvas Stream"})`, "ok");
     });
+
+    // Eğer bağlantı zaten kurulmuşsa yeni Offer gönder (Renegotiation)
+    if (this.pc.signalingState !== "closed" && this.isHost) {
+      try {
+        const offer = await this.pc.createOffer();
+        await this.pc.setLocalDescription(offer);
+        this.log("NET", "🎥 Canlı video için yeni Offer (Renegotiation) gönderiliyor...");
+        await this.setRoomData("streamOffer", { sdp: offer.sdp, type: offer.type });
+        this.listenStreamAnswer();
+      } catch (err) {
+        this.log("NET", `Stream Offer hatası: ${err.message}`, "err");
+      }
+    }
+  }
+
+  listenStreamAnswer() {
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`${this.db.url}/rooms/${this.roomId}/streamAnswer.json`);
+        const answer = await res.json();
+        if (answer) {
+          clearInterval(pollInterval);
+          this.log("NET", "🎥 Misafirden stream onayı alındı, video akışı bağlandı!", "ok");
+          await this.pc.setRemoteDescription(new RTCSessionDescription(answer));
+        }
+      } catch (e) {}
+    }, 1000);
   }
 
   async start() {
@@ -99,7 +126,26 @@ export class WebRTCSignaler {
 
       this.listenOffer();
       this.listenCandidates("hostCandidates");
+      this.listenStreamOffer(); // Host sonradan video eklerse yakala
     }
+  }
+
+  listenStreamOffer() {
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`${this.db.url}/rooms/${this.roomId}/streamOffer.json`);
+        const offer = await res.json();
+        if (offer) {
+          clearInterval(pollInterval);
+          this.log("NET", "🎥 Host'tan Canlı Video Stream Offer'ı alındı, onaylanıyor...", "ok");
+          await this.pc.setRemoteDescription(new RTCSessionDescription(offer));
+          const answer = await this.pc.createAnswer();
+          await this.pc.setLocalDescription(answer);
+          await this.setRoomData("streamAnswer", { sdp: answer.sdp, type: answer.type });
+          this.log("NET", "🎥 Canlı Video Stream Answer gönderildi!", "ok");
+        }
+      } catch (e) {}
+    }, 1000);
   }
 
   setupDataChannel() {

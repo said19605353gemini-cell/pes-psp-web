@@ -235,7 +235,7 @@
       </div>
 
       <!-- Başlat Butonu -->
-      <button id="btn-start-game" disabled style="background: var(--success); color: #fff;">
+      <button id="btn-start-game" style="background: var(--success); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;">
         🎮 Emülatörü Başlat
       </button>
 
@@ -482,12 +482,11 @@
     });
 
     // ISO Seçimi ve Hızlı Hash Doğrulama (İlk 10MB + Dosya Boyutu)
-    fileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
+    async function handleFileSelect(file) {
       if (!file) return;
-
       selectedFileBlob = file;
-      fileInfo.textContent = "Dosya inceleniyor ve hash alınıyor...";
+      fileInfo.style.color = "#86efac";
+      fileInfo.textContent = `✓ ${file.name} seçildi (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
       log("SYS", `Dosya seçildi: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`);
 
       try {
@@ -496,17 +495,20 @@
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
         selectedFileHash = `${hashHex.substring(0, 12)}_${file.size}`;
-
-        fileInfo.style.color = "#86efac";
         fileInfo.textContent = `✓ ${file.name} hazır. (Hash: ${selectedFileHash})`;
         log("DUMP", `ISO SHA-256 Hash Özeti: ${selectedFileHash}`, "ok");
-        btnStart.disabled = false;
       } catch (err) {
-        fileInfo.style.color = "#f87171";
-        fileInfo.textContent = "Dosya okuma hatası: " + err.message;
-        log("SYS", `Dosya okuma hatası: ${err.message}`, "err");
+        log("SYS", `Hash alma uyarısı: ${err.message}`, "err");
       }
-    });
+    }
+
+    fileInput.addEventListener("change", (e) => handleFileSelect(e.target.files[0]));
+    fileInput.addEventListener("input", (e) => handleFileSelect(e.target.files[0]));
+
+    // Sayfa açıldığında input'ta önceden kalan dosya varsa hemen al
+    if (fileInput.files && fileInput.files[0]) {
+      handleFileSelect(fileInput.files[0]);
+    }
 
     // Oda Aç (Host)
     btnCreate.addEventListener("click", async () => {
@@ -574,13 +576,14 @@
 
     // Emülatörü Başlat
     btnStart.addEventListener("click", () => {
-      if (!selectedFileBlob) {
+      const file = selectedFileBlob || (fileInput.files ? fileInput.files[0] : null);
+      if (!file) {
         alert("Lütfen önce bir oyun ISO dosyası seçin!");
         return;
       }
 
-      log("SYS", "PPSSPP Emülatör çekirdeği yükleniyor...");
-      startPPSSPPEmulator(selectedFileBlob);
+      log("SYS", `PPSSPP Emülatör çekirdeği yükleniyor... (${file.name})`);
+      startPPSSPPEmulator(file);
     });
 
     function startPPSSPPEmulator(file) {

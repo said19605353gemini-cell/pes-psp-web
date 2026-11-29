@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PES PSP Web Arena - GitHub Pages + WebRTC</title>
-  
+
   <!-- GitHub Pages Cross-Origin Isolation (SharedArrayBuffer için) -->
   <script src="coi-serviceworker.js"></script>
 
@@ -22,21 +23,82 @@
       --dump: #facc15;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
-    
-    header { background: #070a12; padding: 0.8rem 1.5rem; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
-    header .status-tag { font-size: 0.8rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: #334155; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-    .main-container { flex: 1; display: grid; grid-template-columns: 420px 1fr; gap: 1rem; padding: 1rem; }
-    
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #070a12;
+      padding: 0.8rem 1.5rem;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    header .status-tag {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: #334155;
+    }
+
+    .main-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
     /* Yan Panel */
-    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; border: 1px solid #1e293b; }
-    .card-section { display: flex; flex-direction: column; gap: 0.35rem; }
-    .card-section label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .sidebar {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      border: 1px solid #1e293b;
+    }
 
-    input[type="text"], input[type="file"] {
+    .card-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .card-section label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"],
+    input[type="file"] {
       width: 100%;
       background: #090d16;
       border: 1px solid #334155;
@@ -45,6 +107,7 @@
       border-radius: 6px;
       font-size: 0.85rem;
     }
+
     input[type="file"]::file-selector-button {
       background: #1e293b;
       color: #fff;
@@ -55,7 +118,11 @@
       margin-right: 0.5rem;
     }
 
-    .btn-group { display: flex; gap: 0.4rem; }
+    .btn-group {
+      display: flex;
+      gap: 0.4rem;
+    }
+
     button {
       flex: 1;
       background: var(--accent);
@@ -68,10 +135,27 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    button:hover:not(:disabled) { background: var(--accent-hover); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    button.btn-secondary { background: #1e293b; color: #fff; border: 1px solid #334155; }
-    button.btn-sm { padding: 0.25rem 0.5rem; font-size: 0.72rem; flex: initial; }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.btn-secondary {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+    }
+
+    button.btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.72rem;
+      flex: initial;
+    }
 
     /* HUD Log ve Konsol Paneli */
     .log-container {
@@ -84,12 +168,14 @@
       overflow: hidden;
       min-height: 270px;
     }
+
     .log-tabs {
       display: flex;
       background: #0c121d;
       border-bottom: 1px solid #1e293b;
       overflow-x: auto;
     }
+
     .log-tab {
       padding: 0.4rem 0.65rem;
       font-size: 0.72rem;
@@ -100,11 +186,13 @@
       user-select: none;
       white-space: nowrap;
     }
+
     .log-tab.active {
       color: var(--accent);
       background: #06090e;
       border-bottom: 2px solid var(--accent);
     }
+
     .log-actions {
       margin-left: auto;
       display: flex;
@@ -112,6 +200,7 @@
       padding-right: 0.4rem;
       gap: 0.3rem;
     }
+
     .log-box {
       flex: 1;
       padding: 0.6rem;
@@ -123,12 +212,30 @@
       word-break: break-all;
       max-height: 290px;
     }
-    .log-item-sys { color: #38bdf8; }
-    .log-item-net { color: #a78bfa; }
-    .log-item-dump { color: #facc15; }
-    .log-item-err { color: #f87171; }
-    .log-item-ok { color: #4ade80; }
-    .log-item-pad { color: #fb923c; }
+
+    .log-item-sys {
+      color: #38bdf8;
+    }
+
+    .log-item-net {
+      color: #a78bfa;
+    }
+
+    .log-item-dump {
+      color: #facc15;
+    }
+
+    .log-item-err {
+      color: #f87171;
+    }
+
+    .log-item-ok {
+      color: #4ade80;
+    }
+
+    .log-item-pad {
+      color: #fb923c;
+    }
 
     /* Oyun Alanı */
     .game-area {
@@ -140,6 +247,7 @@
       overflow: hidden;
       border: 1px solid #1e293b;
     }
+
     .game-hud-bar {
       position: absolute;
       top: 10px;
@@ -155,6 +263,7 @@
       display: flex;
       gap: 1rem;
     }
+
     #game-container {
       width: 100%;
       height: 100%;
@@ -162,6 +271,7 @@
       justify-content: center;
       align-items: center;
     }
+
     .placeholder-msg {
       color: var(--text-muted);
       text-align: center;
@@ -179,6 +289,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <header>
@@ -192,7 +303,7 @@
   <div class="main-container">
     <!-- Kontrol Paneli -->
     <div class="sidebar">
-      
+
       <!-- 1. Oyun Dosyası Seçimi -->
       <div class="card-section">
         <label>1. Yerel Oyun Dosyası (.iso / .cso)</label>
@@ -203,23 +314,26 @@
       <!-- 2. Firebase Database URL -->
       <div class="card-section">
         <label>2. Firebase Sinyal URL'si</label>
-        <input type="text" id="firebase-url" value="https://haxturko53-default-rtdb.firebaseio.com" placeholder="https://projeniz-default-rtdb.firebaseio.com" />
+        <input type="text" id="firebase-url" value="https://haxturko53-default-rtdb.firebaseio.com"
+          placeholder="https://projeniz-default-rtdb.firebaseio.com" />
       </div>
 
       <!-- 3. Oda Yönetimi (Tek Tıkla Key Üretme & Katılma) -->
       <div class="card-section">
         <label>3. Çok Oyunculu Oda (Oda Aç / Katıl)</label>
-        
+
         <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
           <button id="btn-create-room" style="background: #38bdf8; color: #000; font-weight: 700; padding: 0.75rem;">
             🏠 1. ODA AÇ (Key Üret)
           </button>
         </div>
 
-        <div style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem;">
+        <div
+          style="background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem;">
           <div style="font-size: 0.75rem; color: #94a3b8;">Arkadaşının verdiği Key'i buraya yaz:</div>
           <div style="display: flex; gap: 0.4rem;">
-            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)" style="font-size: 1rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
+            <input type="text" id="room-id" placeholder="Oda Key (örn: 4892)"
+              style="font-size: 1rem; font-weight: 700; text-align: center; letter-spacing: 2px;" />
             <button id="btn-join-room" class="btn-secondary" style="font-weight: 700; white-space: nowrap;">
               🔗 2. ODAYA KATIL
             </button>
@@ -227,10 +341,14 @@
         </div>
 
         <!-- Üretilen Oda Key Göstergesi -->
-        <div id="room-key-display" style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.6rem; margin-top: 0.4rem; text-align: center;">
+        <div id="room-key-display"
+          style="display: none; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; border-radius: 8px; padding: 0.6rem; margin-top: 0.4rem; text-align: center;">
           <div style="font-size: 0.75rem; color: #bae6fd;">Senin Oda Key'in (Arkadaşına Gönder):</div>
-          <div id="generated-key-text" style="font-size: 1.6rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.2rem 0;">----</div>
-          <button id="btn-copy-key" class="btn-sm" style="background: #38bdf8; color: #000; font-weight: 700; width: 100%;">
+          <div id="generated-key-text"
+            style="font-size: 1.6rem; font-weight: 900; color: #38bdf8; letter-spacing: 4px; margin: 0.2rem 0;">----
+          </div>
+          <button id="btn-copy-key" class="btn-sm"
+            style="background: #38bdf8; color: #000; font-weight: 700; width: 100%;">
             📋 Key'i Kopyala
           </button>
         </div>
@@ -247,7 +365,8 @@
           <div class="log-tab" data-tab="dump">DUMP</div>
           <div class="log-tab" data-tab="pad">GAMEPAD</div>
           <div class="log-actions">
-            <button id="btn-dump-sys" class="btn-secondary btn-sm" title="Tam sistem ve donanım dökümü">SYS DUMP</button>
+            <button id="btn-dump-sys" class="btn-secondary btn-sm" title="Tam sistem ve donanım dökümü">SYS
+              DUMP</button>
             <button id="btn-dump-net" class="btn-secondary btn-sm" title="WebRTC istatistik dökümü">NET DUMP</button>
             <button id="btn-dump-pad" class="btn-secondary btn-sm" title="Gamepad durum dökümü">PAD DUMP</button>
             <button id="btn-clear-log" class="btn-secondary btn-sm" title="Logları temizle">SİL</button>
@@ -257,7 +376,8 @@
       </div>
 
       <!-- Başlat Butonu -->
-      <button id="btn-start-game" style="background: var(--success); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;">
+      <button id="btn-start-game"
+        style="background: var(--success); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;">
         🎮 Emülatörü Başlat
       </button>
 
@@ -273,13 +393,15 @@
 
       <div id="game-container">
         <!-- Misafir için Canlı Video Akışı (Stream) -->
-        <video id="remote-stream-video" autoplay playsinline muted style="display: none; width: 100%; height: 100%; object-fit: contain; background: #000;"></video>
-        
+        <video id="remote-stream-video" autoplay playsinline muted
+          style="display: none; width: 100%; height: 100%; object-fit: contain; background: #000;"></video>
+
         <div id="game-placeholder" class="placeholder-msg">
           <p style="font-weight: 600; color: #f8fafc; font-size: 1.05rem;">PSP PES Emülatör & Stream Ekranı</p>
           <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8;">
             <strong>Host isen:</strong> ISO'nu seç, Oda Aç ve Emülatörü Başlat.<br>
-            <strong>Misafir isen:</strong> Hiçbir dosya seçme! Sadece Key'i gir ve Odaya Katıl; oyun ekranı canlı yayın olarak açılacak!
+            <strong>Misafir isen:</strong> Hiçbir dosya seçme! Sadece Key'i gir ve Odaya Katıl; oyun ekranı canlı yayın
+            olarak açılacak!
           </p>
         </div>
       </div>
@@ -288,7 +410,7 @@
 
   <script>
     // BROWSER CONSOLE INTERCEPTOR: F12 konsoluna düşen tüm hata ve uyarıları doğrudan HUD'a yazdır
-    (function() {
+    (function () {
       const origLog = console.log;
       const origWarn = console.warn;
       const origError = console.error;
@@ -298,7 +420,7 @@
       function pushToHud(level, args) {
         const msg = Array.from(args).map(a => {
           if (typeof a === "object") {
-            try { return JSON.stringify(a); } catch(e) { return String(a); }
+            try { return JSON.stringify(a); } catch (e) { return String(a); }
           }
           return String(a);
         }).join(" ");
@@ -310,9 +432,9 @@
         }
       }
 
-      console.log = function(...args) { origLog.apply(console, args); pushToHud("SYS", args); };
-      console.warn = function(...args) { origWarn.apply(console, args); pushToHud("DUMP", args); };
-      console.error = function(...args) { origError.apply(console, args); pushToHud("ERR", args); };
+      console.log = function (...args) { origLog.apply(console, args); pushToHud("SYS", args); };
+      console.warn = function (...args) { origWarn.apply(console, args); pushToHud("DUMP", args); };
+      console.error = function (...args) { origError.apply(console, args); pushToHud("ERR", args); };
     })();
   </script>
 
@@ -415,7 +537,7 @@
 
       signaler = new WebRTCSignaler({ url: dbUrl }, roomKey, false);
       signaler.onStateChange = (cat, msg, typ) => log(cat, msg, typ);
-      
+
       // Canlı Video/Audio Akışı Alındığında Ekranı Aç
       signaler.onRemoteStream = (stream) => {
         const video = document.getElementById("remote-stream-video");
@@ -532,7 +654,7 @@
       log("DUMP", `ICE Bağlantı Durumu: ${signaler.pc.iceConnectionState}`);
       log("DUMP", `Peer Durumu: ${signaler.pc.connectionState}`);
       log("DUMP", `DataChannel: ${signaler.dataChannel ? signaler.dataChannel.readyState : "Kapalı"}`);
-      
+
       const stats = await signaler.dumpStats();
       if (stats.length === 0) {
         log("DUMP", "Henüz aktif ICE çifti veya paket akışı bulunmuyor.");
@@ -667,10 +789,13 @@
       const objectUrl = URL.createObjectURL(file);
 
       // EmulatorJS Yapılandırması (Doğrudan Stable Core CDN'ine bağla)
+      const cdnBase = "https://cdn.emulatorjs.org/stable/data/";
+      const localBase = new URL("./", window.location.href).href;
+
       window.EJS_player = "#emulatorjs-view";
       window.EJS_core = "ppsspp";
       window.EJS_gameUrl = objectUrl;
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_pathtodata = cdnBase; // Cores & assets CDN'den
       window.EJS_startOnLoaded = true;
       window.EJS_threads = true;
       window.EJS_gameID = "pes2013-psp-arena";
@@ -682,7 +807,15 @@
       window.EJS_disableAds = true;
       window.EJS_banned = false;
       window.EJS_domain = window.location.hostname;
-      
+
+      // JS ve CSS dosyalarını doğrudan kendi sitemizden al (COEP require-corp uyumu için):
+      window.EJS_paths = {
+        "emulator.min.js": localBase + "emulator.min.js",
+        "emulator.min.css": localBase + "emulator.min.css",
+        "emulator.js": localBase + "emulator.min.js",
+        "emulator.css": localBase + "emulator.min.css"
+      };
+
       // Hata banner elementlerini otomatik kaldıracak gözlemci
       const observer = new MutationObserver(() => {
         document.querySelectorAll("div").forEach(el => {
@@ -841,11 +974,12 @@
             // simulateInput(playerIndex=1, buttonId, isPressed)
             try {
               gm.simulateInput(1, m.btn, isPressed);
-            } catch (e) {}
+            } catch (e) { }
           }
         });
       }
     }
   </script>
 </body>
+
 </html>

@@ -554,13 +554,14 @@
 
       const objectUrl = URL.createObjectURL(file);
 
-      // EmulatorJS Yapılandırması
+      // EmulatorJS Yapılandırması (Domain ve Ads kilidini bypass et)
       window.EJS_player = "#emulatorjs-view";
       window.EJS_core = "ppsspp";
       window.EJS_gameUrl = objectUrl;
-      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_pathtodata = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/";
       window.EJS_startOnLoaded = true;
       window.EJS_DEBUG_XX = true;
+      window.EJS_disableDatabases = true; // IndexDB çakışmalarını önle
 
       window.EJS_onGameStart = () => {
         log("SYS", "Oyun başladı! PPSSPP Wasm render devrede.", "ok");
@@ -568,9 +569,9 @@
       };
 
       const script = document.createElement("script");
-      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.src = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/loader.js";
       script.onload = () => {
-        log("SYS", "EmulatorJS loader yüklendi. PPSSPP motoru başlatılıyor.");
+        log("SYS", "Açık kaynaklı EmulatorJS CDN yüklendi. PPSSPP motoru başlatılıyor.");
         setupGamepadInputSync();
       };
       script.onerror = (e) => {

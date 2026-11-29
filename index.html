@@ -628,14 +628,13 @@
       };
 
       const script = document.createElement("script");
-      // Kendi repomuzdaki yerel ve bağımsız loader.js
-      script.src = "loader.js";
+      script.src = "https://cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@main/data/loader.js";
       script.onload = () => {
-        log("SYS", "Yerel temiz loader.js yüklendi. PPSSPP Wasm başlatılıyor.", "ok");
+        log("SYS", "Loader yüklendi. PPSSPP Wasm başlatılıyor.", "ok");
         setupGamepadInputSync();
       };
       script.onerror = (e) => {
-        log("SYS", "Yerel loader.js yükleme hatası!", "err");
+        log("SYS", "Loader yükleme hatası!", "err");
       };
       document.body.appendChild(script);
     }
